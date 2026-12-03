@@ -11,6 +11,7 @@ import clientMetadata from '../../oauth-client-metadata.json';
 import { CHAT_SERVICE_DID, CHAT_SERVICE_TYPE } from './chatModel';
 import { createNativeFirstHandleResolver } from './nativeHandleResolver';
 import { DEFAULT_SERVICES } from './servicesModel.ts';
+import { isPdsLocalCall } from './pdsLocalCallsModel.ts';
 import {
   ATGROUP_ADMIN_SCOPES,
   ATGROUP_PERSON_SCOPES,
@@ -218,9 +219,26 @@ export const oauthClient = new ExpoOAuthClient({
   },
 });
 
+function withPdsLocalCalls(next: OAuthSession): OAuthSession {
+  return new Proxy(next, {
+    get(target, key) {
+      if (key !== 'fetchHandler') {
+        const value = Reflect.get(target, key, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      }
+      return (url: string, init?: RequestInit) => {
+        if (!isPdsLocalCall(url)) return target.fetchHandler(url, init);
+        const headers = new Headers(init?.headers);
+        headers.delete('atproto-proxy');
+        return target.fetchHandler(url, { ...init, headers });
+      };
+    },
+  });
+}
+
 async function attachSession(next: OAuthSession) {
   session = next;
-  const fresh = new Agent(next);
+  const fresh = new Agent(withPdsLocalCalls(next));
   // Proxy before the agent is visible: a request sent without the header is
   // served through the PDS's own default AppView, which this grant doesn't
   // cover, and is refused with ScopeMissingError.
