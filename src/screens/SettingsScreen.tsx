@@ -241,6 +241,12 @@ export function SettingsScreen({ navigation }: { navigation: any }) {
           detail="Curate people, read list feeds and manage moderation lists"
           onPress={() => navigation.navigate('Lists')}
         />
+        <Row
+          icon="people-circle-outline"
+          label="Groups"
+          detail="Atmosphere groups: join, read the wall and manage groups you run (beta)"
+          onPress={() => navigation.navigate('Atgroups')}
+        />
       </Section>
 
       <Section title="Appearance and accessibility">
