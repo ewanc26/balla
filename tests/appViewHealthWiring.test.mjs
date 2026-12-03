@@ -45,7 +45,7 @@ test('the probe uses public reads, structured fields and status-only failures', 
 
 test('no OAuth scope, dependency or message-text path was added', () => {
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
   const pkg = JSON.parse(read('../package.json'));
   assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@types/react', 'typescript']);
   for (const source of [model, screen]) {
@@ -56,11 +56,11 @@ test('no OAuth scope, dependency or message-text path was added', () => {
 test('release notes and the compliance matrix describe the partial slice', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.2.1');
-  assert.equal(appJson.expo.version, '1.2.1');
+  assert.equal(pkg.version, '1.3.0');
+  assert.equal(appJson.expo.version, '1.3.0');
   const plistPath = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plistPath)) {
-    assert.match(readFileSync(plistPath, 'utf8'), /<string>1\.2\.1<\/string>/);
+    assert.match(readFileSync(plistPath, 'utf8'), /<string>1\.3\.0<\/string>/);
   }
   assert.match(changelog, /^## 0\.72\.0$/m);
   assert.match(changelog, /#99, partial/);

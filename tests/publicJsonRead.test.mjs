@@ -161,11 +161,11 @@ test('every public JSON read now uses the one bounded helper', () => {
 test('v0.95.0 copy and version parity match the bounded public reads', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.2.1');
-  assert.equal(appJson.expo.version, '1.2.1');
+  assert.equal(pkg.version, '1.3.0');
+  assert.equal(appJson.expo.version, '1.3.0');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.2\.1<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.0<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
@@ -183,5 +183,5 @@ test('v0.95.0 copy and version parity match the bounded public reads', () => {
   assert.match(read('../site/features.html'), /<dt>Public repository reads<\/dt>/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
 });

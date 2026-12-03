@@ -61,8 +61,8 @@ test('the release documents the labeler check as partial #97 without new scope',
   const changelog = read('../CHANGELOG.md');
   const compliance = read('../docs/bluesky-compliance.md');
   const features = read('../site/features.html');
-  assert.equal(pkg.version, '1.2.1');
-  assert.equal(appJson.expo.version, '1.2.1');
+  assert.equal(pkg.version, '1.3.0');
+  assert.equal(appJson.expo.version, '1.3.0');
   assert.match(changelog, /^## 0\.72\.0$/m);
   assert.match(changelog, /#97, partial/);
   assert.match(changelog, /labeler/i);
@@ -70,5 +70,5 @@ test('the release documents the labeler check as partial #97 without new scope',
   assert.match(compliance, /labeler test reuses `labelerProbe\.ts`/);
   assert.match(features, /labeler endpoint/);
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
 });

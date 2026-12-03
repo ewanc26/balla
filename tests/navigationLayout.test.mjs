@@ -199,8 +199,8 @@ test('no choice or action sits behind a sideways swipe', () => {
     .filter((file) => file.endsWith('.tsx'))
     .filter((file) => /<ScrollView\s+horizontal\b/.test(readFileSync(new URL(file, root), 'utf8')))
     .sort();
-  // These two page through content, not controls.
-  assert.deepEqual(strips, ['components/MusicActivityStrip.tsx', 'components/ProfileEventsStrip.tsx']);
+  // This one pages through content, not controls.
+  assert.deepEqual(strips, ['components/ProfileEventsStrip.tsx']);
 });
 
 test('settings rows, moderation tabs and saved feeds wrap rather than clip', () => {

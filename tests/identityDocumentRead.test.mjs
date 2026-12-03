@@ -83,11 +83,11 @@ test('DID documents use the one bounded public JSON reader on both routes', () =
 test('public copy and version parity match the bounded identity-read slice', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.2.1');
-  assert.equal(appJson.expo.version, '1.2.1');
+  assert.equal(pkg.version, '1.3.0');
+  assert.equal(appJson.expo.version, '1.3.0');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.2\.1<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.0<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
@@ -98,5 +98,5 @@ test('public copy and version parity match the bounded identity-read slice', () 
   assert.match(read('../site/features.html'), /DID-document reads now share the one bounded deadline/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
 });

@@ -9,6 +9,11 @@ import { fetchPublicJsonObject } from './publicJsonRead.ts';
 import { resolveDidDocument } from './identityResolver';
 import {
   TEAL_COLLECTIONS,
+  TEAL_STATUS_COLLECTIONS,
+  appleArtworkFrom,
+  currentTealPlay,
+  spotifyArtworkFrom,
+  tealArtworkSource,
   atprotoPdsEndpoint,
   normaliseTealPlay,
   recentTealPlays,
@@ -117,5 +122,46 @@ export async function loadTealPlays(did: string): Promise<TealPlay[]> {
     return recentTealPlays(plays);
   } catch {
     return [];
+  }
+}
+
+/**
+ * What the profile is playing right now, from its teal status record. Null
+ * when there is none, it has expired, or anything fails: the card is optional
+ * and must never break the profile.
+ */
+export async function loadTealNowPlaying(did: string, now = Date.now()): Promise<TealPlay | null> {
+  if (!did) return null;
+  try {
+    const endpoint = atprotoPdsEndpoint(await resolveDidDocument(did));
+    if (!endpoint) return null;
+    for (const collection of TEAL_STATUS_COLLECTIONS) {
+      const params = new URLSearchParams({ repo: did, collection, rkey: 'self' });
+      const body = await fetchPublicJsonObject(`${endpoint}/xrpc/com.atproto.repo.getRecord?${params}`).catch(() => null);
+      if (!body) continue;
+      const play = currentTealPlay(body.value, String(body.uri ?? ''), now);
+      if (play) return play;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cover art for a play: the Cover Art Archive for a MusicBrainz release, or
+ * the public lookup of the service the play links to (Apple Music, Spotify).
+ * Only the release or track id is sent, never who is listening.
+ */
+export async function loadTealArtwork(play: TealPlay): Promise<string | null> {
+  const source = tealArtworkSource(play);
+  if (!source) return null;
+  try {
+    if (source.kind === 'coverart') return source.url;
+    const body = await fetchPublicJsonObject(source.kind === 'apple' ? source.lookup : source.oembed);
+    if (!body) return null;
+    return source.kind === 'apple' ? appleArtworkFrom(body) : spotifyArtworkFrom(body);
+  } catch {
+    return null;
   }
 }

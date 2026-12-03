@@ -4,7 +4,7 @@ Last updated: **23 November 2026**.
 
 Balla no longer requests `repo:*` or `rpc:*` for the AppView. The metadata
 declares only the collections and RPC endpoints the client currently calls:
-the scope currently has **129 tokens**. Chat is a separate service with its own
+the scope currently has **130 tokens**. Chat is a separate service with its own
 audience, documented below. The composer and reply mention pickers reuse the
 existing `searchActors` grant, so they do not change the token count.
 
@@ -83,6 +83,7 @@ All of these use:
 | `app.bsky.feed.getAuthorFeed` | Profile Posts, Replies, Media and Videos tabs |
 | `app.bsky.feed.getActorLikes` | Likes tab on your own profile |
 | `app.bsky.feed.getFeed` | Custom feed posts, including feeds chosen from Switch feed |
+| `app.bsky.feed.getFeedSkeleton` | Required alongside `getFeed`: the PDS checks both before fetching a custom feed from its generator |
 | `app.bsky.feed.getFeedGenerator` | Custom feed metadata and feed-generator like state |
 | `app.bsky.feed.getFeedGenerators` | Batched metadata for saved feeds |
 | `app.bsky.feed.getLikes` | Liked-by list for posts, feed generators and labelers |

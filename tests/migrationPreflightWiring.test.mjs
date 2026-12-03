@@ -75,7 +75,7 @@ test('the assisted links are external and the source is documented', () => {
 
 test('no new OAuth scope or dependency enables the move', () => {
   const scopes = metadata.scope.split(/\s+/).filter(Boolean);
-  assert.equal(scopes.length, 129);
+  assert.equal(scopes.length, 130);
   assert.equal(
     scopes.some((scope) =>
       /^(?:rpc|repo|blob):[^\s]*(createAccount|importRepo|checkAccountStatus|listMissingBlobs|activateAccount|deactivateAccount|signPlcOperation|submitPlcOperation)/i.test(scope)
@@ -88,8 +88,8 @@ test('no new OAuth scope or dependency enables the move', () => {
 test('release notes and version describe the read-only pre-flight', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.2.1');
-  assert.equal(appJson.expo.version, '1.2.1');
+  assert.equal(pkg.version, '1.3.0');
+  assert.equal(appJson.expo.version, '1.3.0');
   assert.match(changelog, /## 0\.37\.0/);
   assert.match(changelog, /read-only migration pre-flight/);
   assert.match(changelog, /scope count remains 111/);
