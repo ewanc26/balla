@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { networkBackend } from '../lib/networkBackend';
 import { describeFailure, readWithRetry } from '../lib/reliability';
+import { failureReference } from '../lib/failureCopyModel';
 import { subscribeActorHidden } from '../lib/moderation';
 import { useFeeds } from '../lib/feedsContext';
 import { usePreferences } from '../lib/preferences';
@@ -108,6 +109,7 @@ export function FeedScreen() {
         setReqId((res.data as any).reqId);
       } catch (err) {
         if (id === requestId.current) {
+          const reference = failureReference(err);
           setError(
             describeFailure(
               err,
@@ -116,7 +118,7 @@ export function FeedScreen() {
                 : activeFeed
                   ? 'Could not load this feed. Tap Retry to try again.'
                   : 'Could not load the timeline. Tap Retry to try again.'
-            )
+            ) + (reference ? `\n(${reference})` : '')
           );
         }
       } finally {

@@ -48,6 +48,26 @@ export function errorCode(err: unknown): string | null {
  * Exact structured-code checks. Codes are protocol fields, not prose: a code
  * must be on Balla's allowlist before it can change copy or control flow.
  */
+/**
+ * A short reference for support: the structured error code as sent, and the
+ * HTTP status. Only a plain identifier is shown, never provider prose, so a
+ * person can report exactly which refusal they saw.
+ */
+export function failureReference(err: unknown): string | null {
+  const value = fields(err);
+  let code: string | null = null;
+  for (const key of ['error', 'code']) {
+    const candidate = value?.[key];
+    if (typeof candidate === 'string' && /^[A-Za-z][A-Za-z0-9_.]{0,47}$/.test(candidate)) {
+      code = candidate;
+      break;
+    }
+  }
+  const status = statusCode(err);
+  const parts = [code, status !== null && status >= 100 ? `HTTP ${status}` : null].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
 export function hasErrorCode(err: unknown, codes: readonly string[]): boolean {
   const code = errorCode(err);
   return code !== null && codes.some((allowed) => allowed.toLowerCase() === code);
