@@ -33,6 +33,15 @@ import { usePalette } from '../theme';
 type Did = `did:${string}:${string}`;
 type Tab = 'wall' | 'members' | 'about';
 
+/** The site's host name, which says where the link goes better than "Website". */
+function websiteLabel(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '') || 'Website';
+  } catch {
+    return 'Website';
+  }
+}
+
 function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any }) {
   const p = usePalette();
   const group = route.params.did as Did;
@@ -201,10 +210,10 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
           </Text>
         ) : null}
         {profile?.website && /^https?:\/\//.test(profile.website) ? (
-          <View style={{ marginTop: 10 }}>
+          <View style={{ marginTop: 4 }}>
             <AtgroupButton
-              label="Website"
-              kind="secondary"
+              label={websiteLabel(profile.website)}
+              kind="link"
               onPress={() => void Linking.openURL(profile.website!)}
             />
           </View>

@@ -1,5 +1,12 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useRef } from 'react';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  dialogAccessibilityProps,
+  dialogAnimation,
+  useDialogFocus,
+  useReducedMotion,
+} from '../lib/accessibility';
 import { Avatar } from './Avatar';
 import { timeAgo } from '../lib/time';
 import { MIN_TOUCH_TARGET } from '../lib/accessibilityModel';
@@ -32,25 +39,29 @@ export function AtgroupButton({
   kind = 'primary',
   busy = false,
   disabled = false,
+  accessibilityLabel,
 }: {
   label: string;
+  accessibilityLabel?: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary' | 'danger';
+  kind?: 'primary' | 'secondary' | 'danger' | 'link';
   busy?: boolean;
   disabled?: boolean;
 }) {
   const p = usePalette();
-  const bg = kind === 'primary' ? p.accent : kind === 'danger' ? p.danger : p.accentSoft;
-  const fg = kind === 'secondary' ? p.accent : p.onAccent;
+  const bg =
+    kind === 'primary' ? p.accent : kind === 'danger' ? p.danger : kind === 'link' ? 'transparent' : p.accentSoft;
+  const fg = kind === 'secondary' || kind === 'link' ? p.accent : p.onAccent;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || busy}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: disabled || busy, busy }}
       style={({ pressed }) => [
         styles.button,
+        kind === 'link' && styles.link,
         { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
       ]}
     >
@@ -102,6 +113,56 @@ export function WallPostCard({
   );
 }
 
+/** A bottom sheet of actions for one thing, e.g. one member in Manage group. */
+export function AtgroupSheet({
+  visible,
+  title,
+  onClose,
+  children,
+}: {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const p = usePalette();
+  const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
+  const containerRef = useRef<any>(null);
+  const closeRef = useRef<any>(null);
+  useDialogFocus({ visible, onClose, containerRef, initialFocusRef: closeRef });
+  return (
+    <Modal visible={visible} transparent animationType={dialogAnimation(reducedMotion)} onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <Pressable
+          onPress={onClose}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[StyleSheet.absoluteFill, { backgroundColor: p.overlay }]}
+        />
+        <View
+          ref={containerRef}
+          {...dialogAccessibilityProps(title)}
+          accessibilityViewIsModal
+          style={[styles.sheet, { backgroundColor: p.card, paddingBottom: Math.max(insets.bottom, 14) }]}
+        >
+          <Text style={{ color: p.text, fontSize: 17, fontWeight: '700', marginBottom: 12 }}>{title}</Text>
+          <View style={{ gap: 8 }}>{children}</View>
+          <Pressable
+            ref={closeRef}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel"
+            style={[styles.button, { marginTop: 8 }]}
+          >
+            <Text style={{ color: p.accent, fontSize: 14, fontWeight: '700' }}>Cancel</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderRadius: CARD_RADIUS, padding: 14, marginHorizontal: 12, marginTop: 12 },
   button: {
@@ -111,6 +172,16 @@ const styles = StyleSheet.create({
     borderRadius: CARD_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // A quiet link: same touch target, no fill, sized to its text.
+  link: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+  overlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: {
+    width: '100%',
+    maxWidth: 480,
+    padding: 16,
+    borderTopLeftRadius: CARD_RADIUS * 2,
+    borderTopRightRadius: CARD_RADIUS * 2,
   },
   input: {
     minHeight: MIN_TOUCH_TARGET,
