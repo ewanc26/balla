@@ -88,11 +88,11 @@ test('the chat screen has no raw public fetch and delegates the DID read', () =>
 test('v0.95.0 records the bounded chat DID read with parity and unchanged metadata', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.0.5');
-  assert.equal(appJson.expo.version, '1.0.5');
+  assert.equal(pkg.version, '1.0.6');
+  assert.equal(appJson.expo.version, '1.0.6');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.0\.5<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.0\.6<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');

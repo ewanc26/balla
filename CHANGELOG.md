@@ -3,6 +3,11 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.0.6
+
+- **Preferences load again.** 1.0.5 sent every request through the AppView, including reading and saving preferences, which are stored on your own server. Some AppViews, Eurosky's among them, answer those with 501 Not Implemented, so saved feeds and other settings could not load. Preference calls now always go straight to your server.
+- No new scope, dependency, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical.
+
 ## 1.0.5
 
 - **The feed and saved feeds load after signing in.** Balla set which AppView to use only after reading the grant, so requests made straight after sign-in went out without it. Your server then sent them to its own default AppView, which the grant doesn't cover, and refused them with `ScopeMissingError · HTTP 403`. The AppView is now set before the session is used, and Balla waits for it before showing the account.
