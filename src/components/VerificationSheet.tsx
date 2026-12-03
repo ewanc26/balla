@@ -192,6 +192,9 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   sheet: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderTopWidth: StyleSheet.hairlineWidth,

@@ -133,6 +133,9 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { position: 'absolute', inset: 0 },
   sheet: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     maxHeight: '80%',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
