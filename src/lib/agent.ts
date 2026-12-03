@@ -220,25 +220,30 @@ export const oauthClient = new ExpoOAuthClient({
 
 async function attachSession(next: OAuthSession) {
   session = next;
-  agent = new Agent(next);
+  const fresh = new Agent(next);
+  // Proxy before the agent is visible: a request sent without the header is
+  // served through the PDS's own default AppView, which this grant doesn't
+  // cover, and is refused with ScopeMissingError.
+  fresh.configureProxy(APPVIEW_PROXY);
+  agent = fresh;
   // The AppView audience is grant-bound: a session's token scope names the
   // AppView its PDS may proxy to. Honour the grant actually held rather than
   // the build's compiled default, so an upgrade does not silently re-point an
   // existing session at a different operator.
-  let proxy = APPVIEW_PROXY;
+  let proxy: NonNullable<Parameters<Agent["configureProxy"]>[0]> = APPVIEW_PROXY;
   try {
     const granted = await next.getTokenInfo();
-    const match = granted.scope.match(/aud=([^\s]*#bsky_appview)/);
-    if (match?.[1]) proxy = match[1];
+    const match = decodeURIComponent(granted.scope).match(/aud=([^\s&]*#bsky_appview)/);
+    if (match?.[1]) proxy = match[1] as NonNullable<Parameters<Agent["configureProxy"]>[0]>;
   } catch {
     // Token metadata is unavailable; keep the compiled default.
   }
   // app.bsky.* reads are served by the AppView, reached through the PDS.
-  agent.configureProxy(proxy);
+  fresh.configureProxy(proxy);
 }
 
 async function setActive(next: OAuthSession) {
-  attachSession(next);
+  await attachSession(next);
   await AsyncStorage.setItem(LAST_DID_KEY, next.did);
   emitActive(next.did);
 }

@@ -3,6 +3,12 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.0.5
+
+- **The feed and saved feeds load after signing in.** Balla set which AppView to use only after reading the grant, so requests made straight after sign-in went out without it. Your server then sent them to its own default AppView, which the grant doesn't cover, and refused them with `ScopeMissingError · HTTP 403`. The AppView is now set before the session is used, and Balla waits for it before showing the account.
+- The AppView named in a grant is now also read when the server percent-encodes it.
+- No new scope, dependency, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical.
+
 ## 1.0.4
 
 - **Session security names any missing permissions.** A server can grant fewer permissions than Balla asks for, and every call that needs a missing one then fails as if the session had expired. Settings → Session security now lists each permission Balla asked for but the grant does not hold, not just the count.
