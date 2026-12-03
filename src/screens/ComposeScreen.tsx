@@ -2226,6 +2226,7 @@ function DraftRecoverySheet({
             style={({ pressed }) => [
               styles.sheetButton,
               {
+                marginTop: 10,
                 backgroundColor: p.bg,
                 borderColor: p.divider,
                 opacity: pressed ? 0.8 : 1,
