@@ -53,6 +53,6 @@ test('the preview uses thread order, moderation and both existing destinations',
   // The card's count is still the post view's total, not the preview subset.
   assert.match(
     card,
-    /const replyLabel = replies > 0 \? formatCount\(replies\) : 'Comment'/
+    /const replyLabel = postActionLabel\(replies, 'Comment', actionWords, formatCount\)/
   );
 });

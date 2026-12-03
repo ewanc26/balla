@@ -16,7 +16,8 @@ import { resolveHandleToDid } from '../lib/identityResolver';
 import { CREATOR } from '../lib/serviceHosts';
 import { usePalette } from '../theme';
 
-export function CreatorByline() {
+/** `stacked` puts the handle under the name, for narrow columns such as the rail. */
+export function CreatorByline({ stacked = false }: { stacked?: boolean } = {}) {
   const p = usePalette();
   const navigation = useNavigation<any>();
 
@@ -40,7 +41,7 @@ export function CreatorByline() {
       accessibilityLabel={`Open ${CREATOR.name}'s profile`}
       accessibilityHint="Opens the author's Bluesky profile in Balla"
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.65 : 1 }]}
+      style={({ pressed }) => [styles.row, stacked && styles.stacked, { opacity: pressed ? 0.65 : 1 }]}
     >
       <Text style={{ color: p.text, fontSize: 15, fontWeight: '700' }}>
         Balla by {CREATOR.name}
@@ -61,5 +62,12 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 10,
     borderRadius: 8,
+  },
+  stacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
   },
 });

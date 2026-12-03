@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { postActionLabel } from '../src/lib/postActionLabelModel.ts';
+
+const fmt = (n) => String(n);
+
+test('small screens show counts but no words', () => {
+  assert.equal(postActionLabel(0, 'Like', false, fmt), undefined);
+  assert.equal(postActionLabel(3, 'Like', false, fmt), '3');
+});
+
+test('wide windows show the word when there is no count', () => {
+  assert.equal(postActionLabel(0, 'Repost', true, fmt), 'Repost');
+  assert.equal(postActionLabel(12, 'Repost', true, fmt), '12');
+});
+
+test('the action row offers quoting unless the author disabled it', async () => {
+  const card = await readFile(new URL('../src/components/PostCard.tsx', import.meta.url), 'utf8');
+  assert.match(card, /accessibilityLabel="Quote post"/);
+  assert.match(card, /navigate\('Compose', \{ quote: post \}\)/);
+  assert.match(card, /embeddingDisabled/);
+});

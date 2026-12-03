@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CARD_RADIUS, cardShadow, usePalette } from '../theme';
 import { Avatar } from './Avatar';
 import { CreatorByline } from './CreatorByline';
+import { APP_BUILD, APP_VERSION } from '../lib/version';
 import { RecentActivityCard } from './RecentActivityCard';
 import { useViewer } from '../lib/viewer';
 import type { TabName } from './AppHeader';
@@ -215,7 +216,10 @@ export function LeftRail({
       >
         Independent AT Protocol software.
       </Text>
-      <CreatorByline />
+      <CreatorByline stacked />
+      <Text style={{ color: p.secondary, fontSize: 11, lineHeight: 16, paddingHorizontal: 8 }}>
+        Version {APP_VERSION} (build {APP_BUILD})
+      </Text>
     </View>
   );
 }

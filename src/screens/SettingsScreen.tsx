@@ -18,7 +18,7 @@ import { Avatar } from '../components/Avatar';
 import { CreatorByline } from '../components/CreatorByline';
 import { SignOutControl } from '../components/SignOutControl';
 import { CARD_RADIUS, cardShadow, usePalette } from '../theme';
-import { APP_VERSION } from '../lib/version';
+import { APP_BUILD, APP_VERSION } from '../lib/version';
 const GITHUB = 'https://github.com/ewanc26/balla';
 const ISSUES = 'https://github.com/ewanc26/balla/issues';
 const ADVISORY = 'https://github.com/ewanc26/balla/security/advisories/new';
@@ -375,7 +375,7 @@ export function SettingsScreen({ navigation }: { navigation: any }) {
       <View style={styles.footer}>
         <CreatorByline />
         <Text style={{ color: p.secondary, fontSize: 12, lineHeight: 18, marginTop: 2 }}>
-          Version {APP_VERSION}
+          Version {APP_VERSION} (build {APP_BUILD})
         </Text>
         <Text style={{ color: p.secondary, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10 }}>
           Balla is independent software. Facebook-era styling is a design reference only, and Bluesky references identify the network Balla uses. Balla is not affiliated with, endorsed by or sponsored by Meta or Bluesky Social PBC.
