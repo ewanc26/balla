@@ -195,15 +195,15 @@ test('docs, release copy and OAuth facts match the details slice', () => {
   assert.match(features, /detail view inside the same sheet/);
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.3.1');
-  assert.equal(appJson.expo.version, '1.3.1');
+  assert.equal(pkg.version, '1.4.0');
+  assert.equal(appJson.expo.version, '1.4.0');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.1<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.4\.0<\/string>/);
   }
   assert.equal(
     createHash('sha256').update(metadataRaw).digest('hex'),
-    'edacc712cd65533717413708235ff0851900ac4b62ec4b55542c3a572aebfe8c',
+    '7b36097f9888cfbec2b18736b1ceabe122a16fa6822956332fedde06bc862773',
   );
-  assert.equal(JSON.parse(metadataRaw).scope.split(/\s+/).filter(Boolean).length, 130);
+  assert.equal(JSON.parse(metadataRaw).scope.split(/\s+/).filter(Boolean).length, 131);
 });

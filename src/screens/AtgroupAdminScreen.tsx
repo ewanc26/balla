@@ -34,6 +34,7 @@ import {
   AtgroupSheet,
   AtgroupGate,
 } from '../components/AtgroupParts';
+import { GroupQueueCard } from '../components/AtgroupModeration';
 import { usePalette } from '../theme';
 
 type Did = `did:${string}:${string}`;
@@ -199,6 +200,8 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
           <AtgroupNote tone="danger">{error}</AtgroupNote>
         </AtgroupCard>
       ) : null}
+
+      {gs ? <GroupQueueCard gs={gs} canEject={actions.has('eject')} /> : null}
 
       {actions.has('admit') && requests ? (
         <AtgroupCard>

@@ -231,7 +231,7 @@ strong ref show the same compact card. The detail sheet renders the local and
 published times, the location union with map or link-outs, and description; a
 visible Going / Interested / Not going choice writes one deterministic public
 `community.lexicon.calendar.rsvp` record, changing it replaces that record, and
-removal deletes it. This is the one added repository scope (130 tokens total with Groups);
+removal deletes it. This is the one added repository scope (131 tokens total with Groups);
 sessions authorised before 0.58.0 must sign in again before the first RSVP.
 Reads stay public and unauthenticated, and no reminder, ticket, notification or
 recommendation is involved.

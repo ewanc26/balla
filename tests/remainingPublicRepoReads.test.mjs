@@ -51,11 +51,11 @@ test('no public PDS JSON object reader makes a raw unbounded fetch', () => {
 test('v0.95.0 records the correction and the completed reader coverage', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.3.1');
-  assert.equal(appJson.expo.version, '1.3.1');
+  assert.equal(pkg.version, '1.4.0');
+  assert.equal(appJson.expo.version, '1.4.0');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.1<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.4\.0<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
@@ -74,5 +74,5 @@ test('v0.95.0 records the correction and the completed reader coverage', () => {
   assert.match(site, /reaction chips, the teal\.fm now-playing card/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 131);
 });

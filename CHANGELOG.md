@@ -3,6 +3,11 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.4.0
+
+- **Group reports, for moderators.** Manage group has a Reports card once you're signed in as the group. It lists open and resolved reports from members; each shows the reported post's text when the group can read it, the full history of reports (with their reasons), appeals and decisions, and lets you mark it resolved or reopen it with a note. A reported account can be removed from the group from the same sheet.
+- Scopes: 131 tokens. Signing in as a group now also asks for `include:org.atgrp.authModerate`, which the group host limits to what your role allows. Sign in as the group again to see the queue. The client metadata changes.
+
 ## 1.3.1
 
 - **Messages.** The Inbox and Requests tabs have space below them, so the first conversation no longer touches the tab underline.

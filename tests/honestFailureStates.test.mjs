@@ -62,12 +62,12 @@ test('the service-check fact row includes the shipped labeler endpoint', () => {
 test('the release documents honest failure states with no new scope', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.3.1');
-  assert.equal(appJson.expo.version, '1.3.1');
+  assert.equal(pkg.version, '1.4.0');
+  assert.equal(appJson.expo.version, '1.4.0');
   assert.match(changelog, /^## 0\.72\.0$/m);
   assert.match(changelog, /instead of retrying early/);
   assert.match(changelog, /scope count remains 111/);
   assert.match(compliance, /Balla never retries earlier than the wait it describes/);
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 131);
 });
