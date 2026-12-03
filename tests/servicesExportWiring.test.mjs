@@ -58,11 +58,11 @@ test('defaults are declared in one host module and the rest derive from it', () 
 test('the release documents the partial #97 slice honestly', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.1.0');
-  assert.equal(appJson.expo.version, '1.1.0');
+  assert.equal(pkg.version, '1.1.1');
+  assert.equal(appJson.expo.version, '1.1.1');
   const plistPath = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plistPath)) {
-    assert.match(readFileSync(plistPath, 'utf8'), /<string>1\.1\.0<\/string>/);
+    assert.match(readFileSync(plistPath, 'utf8'), /<string>1\.1\.1<\/string>/);
   }
   assert.match(changelog, /^## 0\.72\.0$/m);
   assert.match(changelog, /#97, partial/);

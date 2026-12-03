@@ -98,11 +98,11 @@ test('one shared deadline now covers the in-app public handle fallback', () => {
 test('public copy and version parity match the bounded handle-resolution slice', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.1.0');
-  assert.equal(appJson.expo.version, '1.1.0');
+  assert.equal(pkg.version, '1.1.1');
+  assert.equal(appJson.expo.version, '1.1.1');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.1\.0<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.1\.1<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
@@ -121,7 +121,7 @@ test('public copy and version parity match the bounded handle-resolution slice',
   const metadata = read('../oauth-client-metadata.json');
   assert.equal(
     createHash('sha256').update(metadata).digest('hex'),
-    '793334b64d9205c670b29d0f36455d31296a3ba80eb40c551478c65f9c0fb5dc',
+    '246b30f25110a86ea3b92e190ffad4587d4e41d24880e5df1f1e304338738282',
   );
   const client = JSON.parse(metadata);
   assert.equal(client.scope.split(/\s+/).filter(Boolean).length, 124);
