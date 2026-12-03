@@ -187,3 +187,15 @@ test('Groups controls adapt to the window: label-sized on wide windows, centred 
   assert.match(read('../src/screens/AtgroupScreen.tsx'), /kind=\{tab === t \? 'primary' : 'secondary'\}\n\s+stretch/);
   assert.match(read('../src/screens/AtgroupsScreen.tsx'), /label=\{g\.name\}\n\s+kind="secondary"\n\s+stretch/);
 });
+
+test('a new grant for a signed-in account replaces its session instead of signing out', () => {
+  const agent = read('../src/lib/agent.ts');
+  // The OAuth callback revokes the old session (TokenRevokedError) before
+  // storing the new one; forgetting the account then lost the Groups grant.
+  assert.match(agent, /onSessionDeleted: \(sub: string, cause: unknown\) => \{\n\s+if \(removing\.has\(sub\)\) return;[\s\S]*?if \(cause instanceof TokenRevokedError\) return;/);
+  // Every revoke Balla starts itself still goes through `removing`.
+  for (const call of agent.matchAll(/await (?:current\??\.signOut|oauthClient\.revoke)\(/g)) {
+    const before = agent.slice(Math.max(0, call.index - 400), call.index);
+    assert.match(before, /removing\.add\(/);
+  }
+});

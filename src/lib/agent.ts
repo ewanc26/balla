@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import {
   ExpoOAuthClient,
+  TokenRevokedError,
   type OAuthClientMetadataInput,
   type OAuthSession,
 } from '@atproto/oauth-client-expo';
@@ -185,8 +186,14 @@ export const oauthClient = new ExpoOAuthClient({
   // resolver. Non-Bluesky accounts no longer depend on Bluesky to sign in.
   handleResolver: createNativeFirstHandleResolver(DEFAULT_SERVICE),
   clientMetadata: clientMetadata as OAuthClientMetadataInput,
-  onSessionDeleted: (sub: string) => {
+  onSessionDeleted: (sub: string, cause: unknown) => {
     if (removing.has(sub)) return;
+    // A new grant for an account already signed in (Switch on Groups, or
+    // signing in again) revokes the old session just before storing the new
+    // one. That is a replacement, not a sign-out: forgetting the account here
+    // would throw the new session away and land on the sign-in page.
+    // Balla's own sign-outs are already in `removing`.
+    if (cause instanceof TokenRevokedError) return;
     void (async () => {
       const entries = await getAccounts();
       if (entries.some((entry) => entry.did === sub)) {
