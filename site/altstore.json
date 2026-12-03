@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.4.0",
+          "buildVersion": "1004000",
+          "date": "2026-12-03",
+          "localizedDescription": "- Group reports, for moderators. Manage group has a Reports card once you're signed in as the group. It lists open and resolved reports from members; each shows the reported post's text when the group can read it, the full history of reports (with their reasons), appeals and decisions, and lets you mark it resolved or reopen it with a note. A reported account can be removed from the group from the same sheet.\n- Scopes: 131 tokens. Signing in as a group now also asks for include:org.atgrp.authModerate, which the group host limits to what your role allows. Sign in as the group again to see the queue. The client metadata changes.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.4.0/Balla-1.4.0.ipa",
+          "size": 15140265,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.3.1",
           "buildVersion": "1003001",
           "date": "2026-12-03",
