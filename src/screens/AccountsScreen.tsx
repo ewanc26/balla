@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { useViewer } from '../lib/viewer';
 import {
@@ -27,6 +28,7 @@ import { CARD_RADIUS, cardShadow, usePalette } from '../theme';
 
 export function AccountsScreen({ navigation }: { navigation: any }) {
   const p = usePalette();
+  const wide = useWideControls();
   const { profile } = useViewer();
   const [entries, setEntries] = useState<AccountEntry[]>([]);
   const [activeDid, setActiveDid] = useState<string | null>(null);
@@ -164,6 +166,7 @@ export function AccountsScreen({ navigation }: { navigation: any }) {
                     accessibilityLabel="Cancel removing account"
                     style={({ pressed }) => [
                       styles.button,
+                    wide && WIDE_BUTTON_STYLE,
                       { backgroundColor: p.bg, borderColor: p.divider, opacity: pressed ? 0.6 : 1 },
                     ]}
                   >
@@ -176,6 +179,7 @@ export function AccountsScreen({ navigation }: { navigation: any }) {
                     accessibilityLabel={`Remove ${label}`}
                     style={({ pressed }) => [
                       styles.button,
+                    wide && WIDE_BUTTON_STYLE,
                       { backgroundColor: p.danger, borderColor: p.danger, opacity: pressed ? 0.6 : 1 },
                     ]}
                   >
@@ -199,6 +203,7 @@ export function AccountsScreen({ navigation }: { navigation: any }) {
                     accessibilityLabel={`Switch to ${label}`}
                     style={({ pressed }) => [
                       styles.button,
+                    wide && WIDE_BUTTON_STYLE,
                       { backgroundColor: p.accentSoft, borderColor: p.accent, opacity: pressed ? 0.6 : 1 },
                     ]}
                   >
@@ -216,6 +221,7 @@ export function AccountsScreen({ navigation }: { navigation: any }) {
                   accessibilityLabel={`Remove ${label}`}
                   style={({ pressed }) => [
                     styles.button,
+                    wide && WIDE_BUTTON_STYLE,
                     { backgroundColor: p.bg, borderColor: p.divider, opacity: pressed ? 0.6 : 1 },
                   ]}
                 >

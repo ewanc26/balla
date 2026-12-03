@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { getChatAgent } from '../lib/agent';
@@ -19,6 +20,7 @@ import { CARD_RADIUS, cardShadow, usePalette, webInputReset } from '../theme';
 /** A group is created from a name and resolved member DIDs; no invites by URL here. */
 export function CreateGroupScreen() {
   const p = usePalette();
+  const wide = useWideControls();
   const navigation = useNavigation<any>();
   const [name, setName] = useState('');
   const [members, setMembers] = useState<string[]>([]);
@@ -120,6 +122,7 @@ export function CreateGroupScreen() {
           accessibilityLabel="Choose group members"
           style={({ pressed }) => [
             styles.secondary,
+            wide && WIDE_BUTTON_STYLE,
             { borderColor: p.divider, opacity: pressed ? 0.7 : 1 },
           ]}
         >
@@ -144,6 +147,7 @@ export function CreateGroupScreen() {
         accessibilityLabel="Create group"
         style={({ pressed }) => [
           styles.primary,
+          wide && WIDE_BUTTON_STYLE,
           { backgroundColor: p.accent, opacity: pressed || saving ? 0.6 : 1 },
         ]}
       >

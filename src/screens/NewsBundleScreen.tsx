@@ -13,6 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { agent } from '../lib/agent';
 import { describeFailure, readWithRetry } from '../lib/reliability';
@@ -623,6 +624,7 @@ function EmptyState({
   onAction: () => void;
 }) {
   const p = usePalette();
+  const wide = useWideControls();
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <View
@@ -644,6 +646,7 @@ function EmptyState({
           accessibilityLabel={actionLabel}
           style={({ pressed }) => [
             styles.secondaryButton,
+            wide && WIDE_BUTTON_STYLE,
             {
               borderColor: p.divider,
               backgroundColor: pressed ? p.bg : p.card,

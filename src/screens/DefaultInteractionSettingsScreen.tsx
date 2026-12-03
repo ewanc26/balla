@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { useAccountPreferences } from '../lib/accountPreferences';
 import { describeGates, gatesEqual, normaliseGates, type InteractionGates } from '../lib/interactionGates';
@@ -15,6 +16,7 @@ import { CARD_RADIUS, cardShadow, usePalette } from '../theme';
  */
 export function DefaultInteractionSettingsScreen({ navigation }: { navigation: any }) {
   const p = usePalette();
+  const wide = useWideControls();
   const { settings, loading, error, saveDefaultGates } = useAccountPreferences();
   const [gates, setGates] = useState<InteractionGates>(settings.defaultGates);
   const [saved, setSaved] = useState<InteractionGates>(settings.defaultGates);
@@ -142,6 +144,7 @@ export function DefaultInteractionSettingsScreen({ navigation }: { navigation: a
               accessibilityState={{ disabled: !changed || saving, busy: saving }}
               style={({ pressed }) => [
                 styles.save,
+                wide && WIDE_BUTTON_STYLE,
                 {
                   backgroundColor: changed && !saving ? p.accent : p.divider,
                   opacity: pressed && changed && !saving ? 0.8 : 1,

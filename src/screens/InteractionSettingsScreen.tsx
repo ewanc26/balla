@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { agent } from '../lib/agent';
 import { describeFailure } from '../lib/reliability';
@@ -46,6 +47,7 @@ const QUOTE_OPTIONS: Array<{ value: QuoteAccess; label: string; detail: string }
  */
 export function InteractionSettingsScreen({ route, navigation }: { route: any; navigation: any }) {
   const p = usePalette();
+  const wide = useWideControls();
   const uri: string = route?.params?.uri || '';
   const rkey = postRkey(uri);
   const [gates, setGates] = useState<InteractionGates>(DEFAULT_INTERACTION_GATES);
@@ -255,6 +257,7 @@ export function InteractionSettingsScreen({ route, navigation }: { route: any; n
               accessibilityState={{ disabled: !changed || saving, busy: saving }}
               style={({ pressed }) => [
                 styles.save,
+                wide && WIDE_BUTTON_STYLE,
                 {
                   backgroundColor: changed && !saving ? p.accent : p.divider,
                   opacity: pressed && changed && !saving ? 0.8 : 1,

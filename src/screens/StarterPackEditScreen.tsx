@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { agent } from '../lib/agent';
 import { useFeeds } from '../lib/feedsContext';
@@ -36,6 +37,7 @@ export function StarterPackEditScreen({
   navigation: any;
 }) {
   const p = usePalette();
+  const wide = useWideControls();
   const { savedFeeds, generators, loading: feedsLoading, error: feedsError } =
     useFeeds();
   const requestedUri =
@@ -477,6 +479,7 @@ export function StarterPackEditScreen({
         accessibilityState={{ disabled: !canSave, busy: saving }}
         style={({ pressed }) => [
           styles.save,
+          wide && WIDE_BUTTON_STYLE,
           {
             backgroundColor: p.accent,
             opacity: !canSave ? 0.45 : pressed ? 0.7 : 1,

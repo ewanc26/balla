@@ -335,7 +335,7 @@ export function FeedGeneratorScreen({
           }
           accessibilityRole="button"
           accessibilityLabel={`View users who like ${generator.displayName}`}
-          style={{ minHeight: 44, justifyContent: 'center' }}
+          style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
         >
           <Text style={{ color: p.secondary, fontSize: 13, textDecorationLine: 'underline' }}>
             Liked by {likeState.count} {likeState.count === 1 ? 'user' : 'users'}
