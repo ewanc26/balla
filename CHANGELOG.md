@@ -3,6 +3,13 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.2.1
+
+- **One frame on desktop.** Profiles, Settings, threads and other screens opened over the feed keep Balla's top bar and left sidebar on wide windows, instead of a separate header squeezed into the reading column. Their own header is a page title, with a back arrow and the title left-aligned, not a second bar. Phones are unchanged.
+- **The sidebar shows where you are.** Settings, Feeds, Lists and Messages light their own entry, including on their sub-screens; a screen opened from a tab, such as a profile, keeps that tab lit.
+- **Draft recovery.** “Restore draft” and “Discard and start fresh” have space between them.
+- No scope, dependency or metadata change.
+
 ## 1.2.0
 
 - **Start a group from Balla.** Groups → Start a group asks for a group host, checks it, and takes an invite code if the host needs one. Then you give the group a name, an address under the host's domain and a join policy. You become its first admin.
