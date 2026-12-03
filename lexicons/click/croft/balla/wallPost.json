@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "click.croft.balla.wallPost",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A post on a group's wall, written by a member in their own repo in the group's click.croft.balla.wall space.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["text", "createdAt"],
+        "properties": {
+          "text": { "type": "string", "maxLength": 3000, "maxGraphemes": 300 },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}
