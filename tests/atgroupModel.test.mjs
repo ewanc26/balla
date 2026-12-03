@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  ATGROUP_ADMIN_SCOPES,
+  ATGROUP_PERSON_SCOPES,
+  assignableRoles,
+  atgroupFailureCopy,
+  buildRoster,
+  canChangeRoles,
+  canEject,
+  hasPersonScopes,
+  joinScopes,
+  memberActions,
+  orderWall,
+  takenDownSubjects,
+} from '../src/lib/atgroupModel.ts';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+const roles = new Map([
+  ['admin', { displayName: 'Admin', permissions: ['include:org.atgrp.authManageAdmin', 'space:*?manage=create&manage=delete'], canAssign: ['*'] }],
+  ['member', { displayName: 'Member', permissions: [], canAssign: [], default: true }],
+  ['host', { permissions: ['include:org.atgrp.authManageMembers?aud=*'], canAssign: ['member', 'host'] }],
+  ['door', { permissions: ['space:org.atgrp.members?skey=self&collection=org.atgrp.membership&action=create'], canAssign: ['member'] }],
+]);
+
+test('every group scope is declared in the metadata, and none is in the base sign-in', () => {
+  const metadata = JSON.parse(read('../oauth-client-metadata.json'));
+  const declared = new Set(metadata.scope.split(/\s+/));
+  for (const token of [...ATGROUP_PERSON_SCOPES, ...ATGROUP_ADMIN_SCOPES]) {
+    assert.ok(declared.has(token), `${token} is declared`);
+  }
+  const agent = read('../src/lib/agent.ts');
+  assert.match(agent, /signInWithScope\(input, BASE_SCOPE\)/);
+  assert.match(agent, /token === 'atproto' \|\| !ATGROUP_TOKENS\.has\(token\)/);
+});
+
+test('group scopes carry no repo or rpc wildcard on the person', () => {
+  for (const token of ATGROUP_PERSON_SCOPES) {
+    assert.doesNotMatch(token, /^repo:\*|^rpc:\*|transition:/);
+  }
+});
+
+test('joinScopes de-duplicates and keeps order', () => {
+  assert.equal(joinScopes('atproto a b', ['b', 'c'], 'atproto'), 'atproto a b c');
+});
+
+test('hasPersonScopes needs every person token', () => {
+  assert.equal(hasPersonScopes(null), false);
+  assert.equal(hasPersonScopes(joinScopes('atproto', ATGROUP_PERSON_SCOPES)), true);
+  assert.equal(hasPersonScopes(joinScopes('atproto', ATGROUP_PERSON_SCOPES.slice(1))), false);
+  // A server that reorders a token's parameters still counts as granted.
+  const reordered = ATGROUP_PERSON_SCOPES.map((t) => t.replace(/\?(.*)$/, (_, q) => `?${q.split('&').reverse().join('&')}`));
+  assert.equal(hasPersonScopes(joinScopes('atproto', reordered)), true);
+});
+
+test('actions are the union of roles, with no hierarchy', () => {
+  assert.deepEqual([...memberActions(['member'], roles)], []);
+  const admin = memberActions(['admin'], roles);
+  for (const a of ['configure', 'editAbout', 'admit', 'invite', 'assign', 'eject']) assert.ok(admin.has(a), a);
+  const host = memberActions(['member', 'host'], roles);
+  assert.ok(host.has('invite') && host.has('admit') && !host.has('configure'));
+  const door = memberActions(['door'], roles);
+  assert.deepEqual([...door], ['admit']);
+});
+
+test('canAssign: * covers every role, otherwise only those listed', () => {
+  assert.deepEqual([...assignableRoles(['admin'], roles)].sort(), ['admin', 'door', 'host', 'member']);
+  assert.deepEqual([...assignableRoles(['host', 'door'], roles)].sort(), ['host', 'member']);
+  const hostCan = assignableRoles(['host'], roles);
+  assert.equal(canChangeRoles(hostCan, ['member'], ['member', 'host']), true);
+  assert.equal(canChangeRoles(hostCan, ['member'], ['member', 'admin']), false);
+  assert.equal(canEject(hostCan, ['member', 'admin']), false);
+  assert.equal(canEject(hostCan, ['member']), true);
+});
+
+test('only the group’s own, unlapsed takedowns count', () => {
+  const now = '2026-12-02T12:00:00.000Z';
+  const g = 'did:plc:group';
+  const out = takenDownSubjects(
+    [
+      { repo: g, record: { uri: 'did:plc:a', val: '!takedown' } },
+      { repo: g, record: { uri: 'did:plc:b', val: '!takedown', exp: '2026-12-01T00:00:00.000Z' } },
+      { repo: 'did:plc:other', record: { uri: 'did:plc:c', val: '!takedown' } },
+      { repo: g, record: { uri: 'did:plc:d', val: 'spam' } },
+      { repo: g, record: { uri: 'did:plc:e', val: '!takedown', neg: true } },
+    ],
+    g,
+    now,
+  );
+  assert.deepEqual([...out], ['did:plc:a']);
+});
+
+test('the roster needs the group’s membership; confirmation alone is ignored', () => {
+  const roster = buildRoster(
+    new Map([
+      ['did:plc:b', ['member']],
+      ['did:plc:a', ['admin', 'member']],
+      ['did:plc:gone', ['member']],
+    ]),
+    new Set(['did:plc:a', 'did:plc:stranger']),
+    roles,
+    new Set(['did:plc:gone']),
+  );
+  assert.deepEqual(
+    roster.map((r) => [r.did, r.confirmed, r.roleNames.join('+')]),
+    [
+      ['did:plc:a', true, 'Admin+Member'],
+      ['did:plc:b', false, 'Member'],
+    ],
+  );
+});
+
+test('the wall is newest first, drops takedowns and cannot be pinned by a future date', () => {
+  const now = '2026-12-02T12:00:00.000Z';
+  const post = (rkey, author, createdAt) => ({ uri: `at://${author}/click.croft.balla.wallPost/${rkey}`, author, rkey, text: rkey, createdAt });
+  const ordered = orderWall(
+    [
+      post('1', 'did:plc:a', '2026-12-02T10:00:00.000Z'),
+      post('2', 'did:plc:b', '2026-12-02T11:00:00.000Z'),
+      post('3', 'did:plc:spam', '2026-12-02T11:30:00.000Z'),
+      post('4', 'did:plc:a', '2030-01-01T00:00:00.000Z'),
+    ],
+    new Set(['did:plc:spam']),
+    now,
+  );
+  assert.deepEqual(ordered.map((p) => p.rkey), ['4', '2', '1']);
+  assert.equal(ordered[0].createdAt, now);
+});
+
+test('failure copy names the protocol reason, never provider prose', () => {
+  assert.match(atgroupFailureCopy({ error: 'SpaceNotFound' }, 'x'), /Only members/);
+  assert.match(atgroupFailureCopy({ error: 'MethodNotImplemented' }, 'x'), /doesn't support spaces/);
+  assert.match(atgroupFailureCopy({ error: 'LastConfigurer' }, 'x'), /only admin/);
+  assert.equal(atgroupFailureCopy({ error: 'Whatever', message: 'stack' }, 'fallback'), 'fallback');
+});
+
+test('groups never render through PostCard and admin is native-only', () => {
+  const parts = read('../src/components/AtgroupParts.tsx');
+  assert.doesNotMatch(parts, /from '\.\/PostCard'/);
+  assert.match(read('../src/lib/agent.ts'), /Platform\.OS === 'web'\) \{\n\s+throw new Error\('Signing in as a group needs the phone app/);
+  assert.match(read('../src/screens/SettingsScreen.tsx'), /navigate\('Atgroups'\)/);
+});
