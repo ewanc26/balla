@@ -535,9 +535,9 @@ export default function App() {
                           <Stack.Screen name="StarterPack" component={StarterPackScreen} />
                           <Stack.Screen name="StarterPackEdit" component={StarterPackEditScreen} />
                           <Stack.Screen name="Lists" component={ListsScreen} />
-                          <Stack.Screen name="Atgroups" component={AtgroupsScreen} />
-                          <Stack.Screen name="Atgroup" component={AtgroupScreen} />
-                          <Stack.Screen name="AtgroupAdmin" component={AtgroupAdminScreen} />
+                          <Stack.Screen name="Atgroups" component={AtgroupsScreen} options={{ title: 'Groups' }} />
+                          <Stack.Screen name="Atgroup" component={AtgroupScreen} options={{ title: 'Group' }} />
+                          <Stack.Screen name="AtgroupAdmin" component={AtgroupAdminScreen} options={{ title: 'Manage group' }} />
                           <Stack.Screen name="ListDetail" component={ListDetailScreen} />
                           <Stack.Screen name="ListEdit" component={ListEditScreen} />
                           <Stack.Screen name="ListMembers" component={ListMembersScreen} />
