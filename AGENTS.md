@@ -250,7 +250,7 @@ off, which stops the composer and the Services check without changing the saved
 host. No device position is sent, no check-in record is written and no place
 chip is rendered while the pin lexicon is a draft (#156, partial).
 
-Settings → Groups adds Atmosphere groups (`org.atgrp.*`, spec in beta) on the
+Settings → Groups (shown only when the PDS's `describeServer` has `spacesAlpha: true`, or the grant already holds the group scopes; `AtgroupGate` covers direct links) adds Atmosphere groups (`org.atgrp.*`, spec in beta) on the
 spaces alpha (`@atproto/lex` and `@atproto/lex-space` at
 `0.0.0-spaces-alpha-*`, beside the stable `@atproto/api` and OAuth client; `expo-crypto` backs `src/lib/cryptoPolyfill.ts`, which `index.js` must import first).
 Ordinary sign-in asks for `BASE_SCOPE`, the metadata minus the twelve group

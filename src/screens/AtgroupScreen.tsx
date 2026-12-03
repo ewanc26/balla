@@ -26,13 +26,14 @@ import {
   AtgroupInput,
   AtgroupNote,
   WallPostCard,
+  AtgroupGate,
 } from '../components/AtgroupParts';
 import { usePalette } from '../theme';
 
 type Did = `did:${string}:${string}`;
 type Tab = 'wall' | 'members' | 'about';
 
-export function AtgroupScreen({ route, navigation }: { route: any; navigation: any }) {
+function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any }) {
   const p = usePalette();
   const group = route.params.did as Did;
   const me = getActiveDid();
@@ -371,5 +372,13 @@ export function AtgroupScreen({ route, navigation }: { route: any; navigation: a
         </AtgroupCard>
       ) : null}
     </ScrollView>
+  );
+}
+
+export function AtgroupScreen(props: { route: any; navigation: any }) {
+  return (
+    <AtgroupGate>
+      <AtgroupScreenBody {...props} />
+    </AtgroupGate>
   );
 }

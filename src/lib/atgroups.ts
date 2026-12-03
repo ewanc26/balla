@@ -3,7 +3,16 @@
 // opened here. Screens import from this module only.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getActiveSession, oauthClient } from './agent';
+import { useEffect, useState } from 'react';
+import {
+  getActiveDid,
+  getActivePdsUrl,
+  getActiveSession,
+  hasAtgroupScopes,
+  oauthClient,
+} from './agent';
+import { spacesSupportFrom, type SpacesSupport } from './atgroupModel.ts';
+import { readBoundedPublic } from './boundedPublicFetch.ts';
 import { configureAtgroupSpaces, listConfirmedAtgroups } from './atgroupSpaces.ts';
 
 configureAtgroupSpaces({
@@ -41,4 +50,48 @@ export async function listMyAtgroups(person: string): Promise<string[]> {
   const found = await listConfirmedAtgroups(person);
   const recent = (await readRecent())[person] ?? [];
   return [...new Set([...found, ...recent])];
+}
+
+// Whether to show Groups at all: only for an account whose PDS can hold
+// spaces. Checked once per account per launch, with the shared deadline.
+const support = new Map<string, Promise<SpacesSupport>>();
+
+export function checkSpacesSupport(): Promise<SpacesSupport> {
+  const did = getActiveDid();
+  if (!did) return Promise.resolve('unknown');
+  let pending = support.get(did);
+  if (!pending) {
+    pending = (async () => {
+      const held = await hasAtgroupScopes();
+      if (held) return 'supported' as const;
+      const pds = await getActivePdsUrl();
+      if (!pds) return 'unknown' as const;
+      const read = await readBoundedPublic(
+        `${pds.replace(/\/$/, '')}/xrpc/com.atproto.server.describeServer`,
+        { parse: (res) => res.json() },
+      );
+      return spacesSupportFrom(read, false);
+    })();
+    support.set(did, pending);
+    // An unreachable server is asked again next time rather than remembered.
+    void pending.then((result) => {
+      if (result === 'unknown') support.delete(did);
+    });
+  }
+  return pending;
+}
+
+/** 'unknown' until the check settles; screens show nothing for Groups until then. */
+export function useSpacesSupport(): SpacesSupport {
+  const [state, setState] = useState<SpacesSupport>('unknown');
+  const did = getActiveDid();
+  useEffect(() => {
+    let live = true;
+    setState('unknown');
+    void checkSpacesSupport().then((s) => live && setState(s));
+    return () => {
+      live = false;
+    };
+  }, [did]);
+  return state;
 }

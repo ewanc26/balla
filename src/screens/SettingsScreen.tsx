@@ -1,4 +1,5 @@
 import React, { useLayoutEffect } from 'react';
+import { useSpacesSupport } from '../lib/atgroups';
 import {
   Pressable,
   ScrollView,
@@ -30,6 +31,8 @@ export function SettingsScreen({ navigation }: { navigation: any }) {
   const selectedAccent = accentFor(preferences.accent);
   const { unreadCounts } = useModerationInboxUnread();
   const { pinnedHomeFeeds } = useFeeds();
+  // Groups need a PDS that can hold spaces; otherwise the row is not shown.
+  const groupsSupported = useSpacesSupport() === 'supported';
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: 'Settings & privacy' });
@@ -241,12 +244,12 @@ export function SettingsScreen({ navigation }: { navigation: any }) {
           detail="Curate people, read list feeds and manage moderation lists"
           onPress={() => navigation.navigate('Lists')}
         />
-        <Row
+        {groupsSupported ? <Row
           icon="people-circle-outline"
           label="Groups"
           detail="Atmosphere groups: join, read the wall and manage groups you run (beta)"
           onPress={() => navigation.navigate('Atgroups')}
-        />
+        /> : null}
       </Section>
 
       <Section title="Appearance and accessibility">

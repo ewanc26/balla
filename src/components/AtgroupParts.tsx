@@ -5,6 +5,7 @@ import { timeAgo } from '../lib/time';
 import { MIN_TOUCH_TARGET } from '../lib/accessibilityModel';
 import { CARD_RADIUS, cardShadow, usePalette, webInputReset } from '../theme';
 import type { WallPost } from '../lib/atgroupModel';
+import { useSpacesSupport } from '../lib/atgroups';
 
 export function AtgroupCard({ children }: { children: React.ReactNode }) {
   const p = usePalette();
@@ -120,3 +121,28 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 });
+
+/**
+ * Groups render only for an account whose PDS can hold spaces. A link that
+ * reaches a Groups screen anyway (the web address bar) gets a plain notice,
+ * and nothing while the check is still out.
+ */
+export function AtgroupGate({ children }: { children: React.ReactNode }) {
+  const p = usePalette();
+  const support = useSpacesSupport();
+  if (support === 'supported') return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: p.bg }}>
+      {support === 'unknown' ? (
+        <ActivityIndicator style={{ marginTop: 24 }} color={p.accent} />
+      ) : (
+        <AtgroupCard>
+          <AtgroupNote>
+            Groups aren't available for this account. Its server doesn't support spaces yet, which
+            Atmosphere groups need.
+          </AtgroupNote>
+        </AtgroupCard>
+      )}
+    </View>
+  );
+}
