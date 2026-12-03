@@ -3,11 +3,11 @@
  */
 
 export * as admin from "./atproto/admin.ts";
-export * as server from "./atproto/server.ts";
-export * as space from "./atproto/space.ts";
 export * as identity from "./atproto/identity.ts";
 export * as label from "./atproto/label.ts";
 export * as managedspace from "./atproto/managedspace.ts";
 export * as memberspace from "./atproto/memberspace.ts";
 export * as personalspace from "./atproto/personalspace.ts";
 export * as repo from "./atproto/repo.ts";
+export * as server from "./atproto/server.ts";
+export * as space from "./atproto/space.ts";

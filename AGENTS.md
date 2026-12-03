@@ -251,8 +251,8 @@ host. No device position is sent, no check-in record is written and no place
 chip is rendered while the pin lexicon is a draft (#156, partial).
 
 Settings → Groups (shown only when the person's PDS serves `com.atproto.space.listSpaces` itself, judged by `spacesSupportFrom`, or the grant already holds the group scopes; `AtgroupGate` covers direct links) adds Atmosphere groups (`org.atgrp.*`, spec in beta) on the
-spaces alpha (`@atproto/lex` and `@atproto/lex-space` at
-`0.0.0-spaces-alpha-*`, beside the stable `@atproto/api` and OAuth client; `expo-crypto` backs `src/lib/cryptoPolyfill.ts`, which `index.js` must import first).
+spaces beta (`@atproto/lex` 0.8.0 and `@atproto/lex-space` 0.1.0, pinned
+exactly, beside `@atproto/api` and the OAuth client; `expo-crypto` backs `src/lib/cryptoPolyfill.ts`, which `index.js` must import first).
 Ordinary sign-in asks for `BASE_SCOPE`, the metadata minus the twelve group
 tokens; Switch on Groups asks again for the person-side ones, so a PDS without
 spaces support never blocks login. A person can open a group by handle, see
@@ -267,7 +267,7 @@ session sits in the same OAuth store keyed by the group's DID but never in the
 account registry. Controls follow the approving member's roles
 (`memberActions`, `canAssign`), and the host checks every write again.
 Vendored lexicons live in `lexicons/` (MIT, from group-host) and generate
-`src/lexicons/` with `lex build`; `atgroup` is the code prefix so nothing
+`src/lexicons/` with `lex build`, space types included; `atgroup` is the code prefix so nothing
 collides with chat groups.
 
 ## Working rules
