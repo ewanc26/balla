@@ -344,6 +344,7 @@ export function FeedScreen() {
             style={{
               height: StyleSheet.hairlineWidth,
               backgroundColor: p.divider,
+              marginTop: 12,
             }}
           />
           <Pressable
@@ -554,6 +555,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 8,
     padding: 12,
+    // The Post row is a 44pt target with its label centred, so it carries
+    // its own space; full padding below it left the card bottom-heavy.
+    paddingBottom: 4,
   },
   composerTop: {
     flexDirection: 'row',
@@ -574,7 +578,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
+    marginTop: 4,
     borderRadius: 6,
   },
 });
