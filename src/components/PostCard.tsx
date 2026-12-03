@@ -1054,7 +1054,9 @@ function VideoEmbed({ video }: { video: VideoViewData }) {
     (instance) => {
       // Bluesky's GIF presentation is a muted, looping video with no sound.
       instance.loop = video.presentation === 'gif';
-      instance.muted = video.presentation === 'gif';
+      // Feed videos start muted, as upstream: browsers refuse to autoplay
+      // with sound before a tap (NotAllowedError). The controls unmute.
+      instance.muted = true;
     }
   );
 

@@ -28,3 +28,8 @@ test('feed videos pause when their screen is not in front', async () => {
   assert.match(card, /if \(!focused\) \{\n\s+if \(player\.playing\) player\.pause\(\);/);
   assert.match(card, /\[player, preferences\.disableAutoplay, focused\]/);
 });
+
+test('feed videos autoplay muted so browsers allow it', async () => {
+  const card = await readFile(new URL('../src/components/PostCard.tsx', import.meta.url), 'utf8');
+  assert.match(card, /instance\.muted = true;/);
+});
