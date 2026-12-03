@@ -3,6 +3,12 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.0.3
+
+- **Signing in on an iPhone works on the web.** Browser sign-in used a popup tab, which gives the Balla tab half a second to acknowledge the new session and signs it out otherwise. iOS Safari pauses the tab you left, so the session was signed out and you landed back on the sign-in page, for ordinary sign-in and for switching on Groups alike. Web sign-in now goes to your server's approval page in the same tab and comes back to Balla. Desktop browsers no longer open a popup either.
+- No new scope, dependency, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical.
+- Full gate: deterministic tests, typecheck, Expo deps, audit and site build. With this build served in place of `/app`, entering a real handle went straight to its server's approval page in the same tab, with no popup; the approval itself was not completed.
+
 ## 1.0.2
 
 - **Switching on Groups no longer signs you out.** Granting the Groups permissions asks your server again for the same account. The OAuth client revokes the old session just before storing the new one, and Balla took that for a sign-out elsewhere: it forgot the account, discarded the new grant and showed the sign-in page with a generic error. A replaced session now keeps the account; Balla's own sign-outs are unchanged.
