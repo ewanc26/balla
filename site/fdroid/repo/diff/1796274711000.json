@@ -1,13 +1,58 @@
 {
   "repo": {
-    "timestamp": 1796281338000
+    "timestamp": 1796281997000
   },
   "packages": {
     "click.croft.balla": {
       "metadata": {
-        "lastUpdated": 1796281338000
+        "lastUpdated": 1796281997000
       },
       "versions": {
+        "385fb164cc4b18a6faa3e37c5772a8599171dbf9482ac418db06b0a2236c373a": {
+          "added": 1796281997000,
+          "file": {
+            "name": "/balla-1.3.1.apk",
+            "sha256": "385fb164cc4b18a6faa3e37c5772a8599171dbf9482ac418db06b0a2236c373a",
+            "size": 50456822
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
+            "versionName": "1.3.1",
+            "versionCode": 1003001,
+            "usesSdk": {
+              "minSdkVersion": 24,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "c5ce1288b0b408c4767ae73bee5ff324db0770f339253cccbb622bc03ba705e6"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.VIBRATE"
+              },
+              {
+                "name": "android.permission.CAMERA"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "click.croft.balla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        },
         "ee0a31eca51c20ecec3203affcfcdca85e86b88671630445816e6c469d268533": {
           "added": 1796281338000,
           "file": {
