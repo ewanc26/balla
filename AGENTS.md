@@ -250,6 +250,26 @@ off, which stops the composer and the Services check without changing the saved
 host. No device position is sent, no check-in record is written and no place
 chip is rendered while the pin lexicon is a draft (#156, partial).
 
+Settings → Groups adds Atmosphere groups (`org.atgrp.*`, spec in beta) on the
+spaces alpha (`@atproto/lex` and `@atproto/lex-space` at
+`0.0.0-spaces-alpha-*`, beside the stable `@atproto/api` and OAuth client; `expo-crypto` backs `src/lib/cryptoPolyfill.ts`, which `index.js` must import first).
+Ordinary sign-in asks for `BASE_SCOPE`, the metadata minus the twelve group
+tokens; Switch on Groups asks again for the person-side ones, so a PDS without
+spaces support never blocks login. A person can open a group by handle, see
+their invites (making their inbox space), join, ask, withdraw, accept an invite
+and leave, writing their own `confirmation`. Members read the roster, rules and
+a newest-first wall: `click.croft.balla.wall`, a Balla-owned modality space,
+because the spec leaves modality lexicons to apps. Wall posts render in
+`WallPostCard`, not `PostCard`, since they carry no likes, reposts or AppView
+thread. Manage group signs Balla in as the group at its host (native only; the
+web's shared `/app` callback would hand it to the person sign-in path); the
+session sits in the same OAuth store keyed by the group's DID but never in the
+account registry. Controls follow the approving member's roles
+(`memberActions`, `canAssign`), and the host checks every write again.
+Vendored lexicons live in `lexicons/` (MIT, from group-host) and generate
+`src/lexicons/` with `lex build`; `atgroup` is the code prefix so nothing
+collides with chat groups.
+
 ## Working rules
 
 - Inspect the README, CI workflows and nearby code before editing.

@@ -3,6 +3,15 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## Unreleased
+
+- **Atmosphere groups (beta).** Settings → Groups opens groups built on the Atmosphere Groups spec (`org.atgrp.*`). A group is an account of its own on a group host, so its name, members and roles carry across apps. You can open a group by handle, read its public profile and join policy, see invites (Balla makes your inbox space), join, ask to join with a message, withdraw a request, accept an invite and leave. Members see the roster (with who has not confirmed yet), the rules and the group's wall.
+- **Group walls.** A wall is a Balla space, `click.croft.balla.wall`, under the group: newest first, members only, with posts kept in each member's own repository. The spec leaves walls, forums and other modalities to apps, so other apps won't show Balla walls until a shared lexicon exists. Wall posts have no likes, reposts or bookmarks, and the card doesn't pretend to.
+- **Manage group.** On the phone app, a member can sign Balla in as the group. The group's host asks them to approve and keeps only what their roles allow. Balla then shows only the controls those roles cover: approve or decline join requests, invite by handle, make or remove admins, remove members, edit the name, description and website, and turn the wall on. The group session never appears in Accounts and can be given back at any time.
+- **Scopes.** The metadata grows from 112 to 124 tokens. Ordinary sign-in still asks only for the existing 112, so a server without spaces support never blocks login; the 12 group tokens are asked for only on Switch on Groups or Manage group. Documented in `docs/oauth-scopes.md`.
+- **Dependencies.** `@atproto/lex` and `@atproto/lex-space` at the spaces alpha (`0.0.0-spaces-alpha-20261124235736`), alongside the stable `@atproto/api` and OAuth client, plus `expo-crypto` so lex-space has a synchronous `crypto.getRandomValues` on Hermes (installed first, in `index.js`, only where missing; needs a new dev build). The spec's lexicons are vendored in `lexicons/` (MIT) and generated into `src/lexicons/`.
+- Spaces need the person's PDS to support them. Most PDSes, including Bluesky's, do not yet, and Balla says so when the server refuses.
+
 ## 0.98.0
 
 - **Balla can be installed on phones.** iOS builds are offered through an AltStore Classic source, and Android builds through Balla's own F-Droid repository, which is not the F-Droid catalogue. A new Install page gives the addresses and signing fingerprints. The iOS package is unsigned and AltStore signs it with the installer's Apple ID.
