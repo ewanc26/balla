@@ -1,6 +1,6 @@
 {
   "repo": {
-    "timestamp": 1796272503000,
+    "timestamp": 1796274711000,
     "version": 20002,
     "name": "Balla",
     "icon": "icon.png",
@@ -18,7 +18,7 @@
         "Internet"
       ],
       "changelog": "https://github.com/ewanc26/balla/blob/main/CHANGELOG.md",
-      "suggestedVersionCode": "1000005",
+      "suggestedVersionCode": "1000006",
       "description": "Balla shows the people you follow on Bluesky, newest first, as cards. No\nranking, suggested posts or ads.\n\nBalla is independent software. It is not an official Bluesky client and is not\naffiliated with Meta or Bluesky Social PBC.",
       "issueTracker": "https://github.com/ewanc26/balla/issues",
       "license": "AGPL-3.0-only",
@@ -28,7 +28,7 @@
       "webSite": "https://balla.croft.click",
       "added": 1795721209000,
       "packageName": "click.croft.balla",
-      "lastUpdated": 1796272503000,
+      "lastUpdated": 1796274711000,
       "localized": {
         "en-US": {
           "icon": "icon_JR6sUN5cCeXYUpO8s88kwKDZxAVB_pXcX6RnU59CsGM=.png"
@@ -38,6 +38,50 @@
   ],
   "packages": {
     "click.croft.balla": [
+      {
+        "added": 1796274711000,
+        "apkName": "balla-1.0.6.apk",
+        "hash": "1555b9b686f182bb09435a50a86d0e599c6e77bc899aaf1e3c1c67b69600cfe0",
+        "hashType": "sha256",
+        "minSdkVersion": 24,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a"
+        ],
+        "packageName": "click.croft.balla",
+        "sig": "740126de4dcc65a9ea21fb977d725a18",
+        "signer": "c5ce1288b0b408c4767ae73bee5ff324db0770f339253cccbb622bc03ba705e6",
+        "size": 50136493,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.VIBRATE",
+            null
+          ],
+          [
+            "android.permission.CAMERA",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "click.croft.balla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 1000006,
+        "versionName": "1.0.6"
+      },
       {
         "added": 1796272503000,
         "apkName": "balla-1.0.5.apk",
