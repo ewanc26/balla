@@ -208,3 +208,14 @@ test('web sign-in stays in one tab: no popup hand-off to lose', () => {
   assert.doesNotMatch(agent, /signInPopup|display: 'popup'/);
   assert.doesNotMatch(read('../AGENTS.md'), /browser sign-in uses a\npopup/);
 });
+
+test('a short grant names its missing permissions, and feed failures carry a reference', async () => {
+  const { missingScopes } = await import('../src/lib/accountSettingsModel.ts');
+  const { failureReference } = await import('../src/lib/failureCopyModel.ts');
+  assert.deepEqual(missingScopes('atproto rpc:a?aud=x&b=1 repo:c', 'atproto rpc:a?b=1&aud=x'), ['repo:c']);
+  assert.deepEqual(missingScopes('atproto', 'atproto'), []);
+  assert.equal(failureReference({ error: 'ScopeMissingError', status: 403, message: 'free prose' }), 'ScopeMissingError · HTTP 403');
+  assert.equal(failureReference({ error: 'two words', status: 401 }), 'HTTP 401');
+  assert.equal(failureReference({}), null);
+  assert.match(read('../src/screens/SessionSecurityScreen.tsx'), /missingScopes\(BASE_SCOPE, summary\.scope\)/);
+});
