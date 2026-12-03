@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.1.1",
+          "buildVersion": "1001001",
+          "date": "2026-12-03",
+          "localizedDescription": "- Preferences load on servers with a different default AppView. A server handles preferences itself, but it checks your grant against its own default AppView. Balla's permission named Eurosky's AppView, so a server set up differently refused it with 403. Balla now asks for app.bsky.actor.getPreferences and putPreferences for any AppView (aud=*), as it already does for uploads.\n- Sign out and back in once. This changes the requested scope, so your server has to approve the new permission. The scope count stays 124; oauth-client-metadata.json changes only in these two tokens.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.1.1/Balla-1.1.1.ipa",
+          "size": 15120340,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.1.0",
           "buildVersion": "1001000",
           "date": "2026-12-03",
