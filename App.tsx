@@ -354,7 +354,11 @@ export default function App() {
 
   // Detail screens own their back header; showing the chrome as well would
   // stack two bars on mobile, which Facebook never does.
-  const showChrome = (TAB_NAMES as string[]).includes(routeName);
+  const onTab = (TAB_NAMES as string[]).includes(routeName);
+  // On a wide window the app bar and left rail stay on every screen, so a
+  // pushed screen (a profile, Settings) keeps the same frame as the feed.
+  // Phones keep them for the tabs only, where the bottom bar takes over.
+  const showChrome = onTab || showLeft;
 
   const navTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const customNavTheme = {
@@ -570,7 +574,7 @@ export default function App() {
                           />
                         </Stack.Navigator>
                       </View>
-                      {showChrome && showRight ? (
+                      {onTab && showRight ? (
                         <RightRail
                           onNavigate={navigateToTab}
                           onOpenThread={openThread}
