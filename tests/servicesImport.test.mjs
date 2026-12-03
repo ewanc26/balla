@@ -200,5 +200,5 @@ test('the release documents the preview as a partial #97 slice honestly', () => 
   assert.match(compliance, /Nothing is written until the person applies that preview/);
   assert.match(features, /Service configuration export and import/);
   assert.match(features, /preview/i);
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
 });

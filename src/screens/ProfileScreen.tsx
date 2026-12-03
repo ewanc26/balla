@@ -30,6 +30,7 @@ import { useAccountPreferences } from '../lib/accountPreferences';
 import { usePreferences } from '../lib/preferences';
 import { MusicActivityStrip } from '../components/MusicActivityStrip';
 import { ProfileEventsStrip } from '../components/ProfileEventsStrip';
+import { AtgroupDeclarationBanner } from '../components/AtgroupDeclarationBanner';
 import { profileLinkHost, profileLinkLabel } from '../lib/profileLinks';
 import {
   listMemberCount,
@@ -1218,6 +1219,10 @@ export function ProfileScreen({ route, navigation }: { route?: any; navigation: 
 
             {!showProfileWarning && !isBlocked ? (
               <ProfileEventsStrip did={profile.did} />
+            ) : null}
+
+            {!showProfileWarning && !isBlocked && !isSelf ? (
+              <AtgroupDeclarationBanner did={profile.did} />
             ) : null}
 
             {isSelf ? (

@@ -41,7 +41,7 @@ test('RSVP writes use the narrow calendar grant and a lexicon-valid key', () => 
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
   const tokens = metadata.scope.split(/\s+/).filter(Boolean);
-  assert.equal(tokens.length, 124);
+  assert.equal(tokens.length, 129);
   assert.ok(
     tokens.includes(
       'repo:community.lexicon.calendar.rsvp?action=create&action=update&action=delete'
@@ -99,7 +99,7 @@ test('RSVP is one visible tap with change and remove controls, not a swipe', () 
 
 test('the current docs describe Events and the narrow RSVP grant', () => {
   const scopes = read('../docs/oauth-scopes.md');
-  assert.match(scopes, /\*\*124 tokens\*\*/);
+  assert.match(scopes, /\*\*129 tokens\*\*/);
   assert.match(scopes, /repo:community\.lexicon\.calendar\.rsvp/);
   assert.match(scopes, /Sessions authorised before Events/);
 
@@ -109,5 +109,5 @@ test('the current docs describe Events and the narrow RSVP grant', () => {
 
   const agents = read('../AGENTS.md');
   assert.match(agents, /community\.lexicon\.calendar\.event/);
-  assert.match(agents, /124 tokens total/);
+  assert.match(agents, /129 tokens total/);
 });

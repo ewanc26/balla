@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { agent, enableAtgroups, getActiveDid, hasAtgroupScopes } from '../lib/agent';
 import {
+  findFollowedAtgroups,
   listMyAtgroups,
   loadAtgroupProfile,
   loadInvites,
@@ -39,6 +40,29 @@ function AtgroupsScreenBody({ navigation }: { navigation: any }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [followed, setFollowed] = useState<Row[] | null>(null);
+
+  const onFindFollowed = async () => {
+    setBusy('find');
+    setError(null);
+    try {
+      const me = getActiveDid();
+      if (!me) return;
+      const follows: string[] = [];
+      let cursor: string | undefined;
+      do {
+        const { data } = await agent.getFollows({ actor: me, limit: 100, cursor });
+        follows.push(...data.follows.map((f: { did: string }) => f.did));
+        cursor = data.cursor;
+      } while (cursor && follows.length < 200);
+      const groups = await findFollowedAtgroups(follows);
+      setFollowed(await Promise.all(groups.map(async (did) => ({ did, name: await nameOf(did) }))));
+    } catch {
+      setError('Could not check the accounts you follow. Try again.');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   useEffect(() => {
     navigation.setOptions({ title: 'Groups' });
@@ -151,6 +175,39 @@ function AtgroupsScreenBody({ navigation }: { navigation: any }) {
           <AtgroupButton label="Open" busy={busy === 'open'} onPress={onOpen} disabled={!open.trim()} />
         </View>
       </AtgroupCard>
+
+      {enabled ? (
+        <AtgroupCard>
+          <AtgroupHeading>Find groups</AtgroupHeading>
+          <AtgroupNote>
+            Checks up to 200 accounts you follow for ones that are groups. It reads each account's public
+            record, so it takes a moment.
+          </AtgroupNote>
+          <View style={{ marginTop: 10 }}>
+            <AtgroupButton label="Find groups you follow" kind="secondary" busy={busy === 'find'} onPress={onFindFollowed} />
+          </View>
+          {followed && followed.length === 0 ? (
+            <AtgroupNote>None of the accounts you follow are groups.</AtgroupNote>
+          ) : null}
+          {followed?.map((g) => (
+            <View key={g.did} style={{ marginTop: 8 }}>
+              <AtgroupButton label={g.name} kind="secondary" stretch onPress={() => navigation.navigate('Atgroup', { did: g.did })} />
+            </View>
+          ))}
+        </AtgroupCard>
+      ) : null}
+
+      {enabled ? (
+        <AtgroupCard>
+          <AtgroupHeading>Start a group</AtgroupHeading>
+          <AtgroupNote>
+            Groups live on a group host. You need the host's address, and often an invite code from whoever runs it.
+          </AtgroupNote>
+          <View style={{ marginTop: 10 }}>
+            <AtgroupButton label="Start a group" onPress={() => navigation.navigate('StartAtgroup')} />
+          </View>
+        </AtgroupCard>
+      ) : null}
 
       {enabled && invites.length ? (
         <AtgroupCard>

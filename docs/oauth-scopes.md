@@ -4,7 +4,7 @@ Last updated: **23 November 2026**.
 
 Balla no longer requests `repo:*` or `rpc:*` for the AppView. The metadata
 declares only the collections and RPC endpoints the client currently calls:
-the scope currently has **124 tokens**. Chat is a separate service with its own
+the scope currently has **129 tokens**. Chat is a separate service with its own
 audience, documented below. The composer and reply mention pickers reuse the
 existing `searchActors` grant, so they do not change the token count.
 
@@ -268,6 +268,11 @@ cannot resolve that permission set still reads them, plus the wall:
 | `rpc:org.atgrp.requestJoin?aud=*` | Asking to join, or redeeming an invite |
 | `rpc:org.atgrp.cancelJoinRequest?aud=*` | Withdrawing a request |
 | `rpc:org.atgrp.leaveGroup?aud=*` | Leaving |
+| `rpc:org.atgrp.internal.redeemInviteCode?aud=*` | Spending a group host's invite code, so the person may start groups there |
+| `rpc:org.atgrp.internal.createGroup?aud=*` | Starting a group on a host, as its founder and first admin |
+| `rpc:org.atgrp.mod.submitReport?aud=*` | Reporting a post or member to a group's own moderators |
+| `rpc:org.atgrp.mod.submitAppeal?aud=*` | Appealing a group's moderation decision |
+| `rpc:org.atgrp.mod.querySelfHistory?aud=*` | Showing the person what they reported or appealed, and the outcome |
 
 Group-account tokens, requested at the group host when a member signs Balla in
 as the group. The host keeps only what the approving member's roles hold:

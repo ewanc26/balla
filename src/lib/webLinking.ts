@@ -121,6 +121,7 @@ export const WEB_LINKING_CONFIG = {
     StarterPackEdit: 'starter-pack-edit/:uri',
     Lists: { path: 'lists', ...appOnly('handle') },
     Atgroups: 'groups',
+    StartAtgroup: 'groups/new',
     Atgroup: 'group/:did',
     AtgroupAdmin: 'group/:did/manage',
     ListDetail: 'list/:uri',
