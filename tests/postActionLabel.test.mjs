@@ -33,3 +33,12 @@ test('feed videos autoplay muted so browsers allow it', async () => {
   const card = await readFile(new URL('../src/components/PostCard.tsx', import.meta.url), 'utf8');
   assert.match(card, /instance\.muted = true;/);
 });
+
+test('Session security offers to renew permissions only when some are missing', async () => {
+  const screen = await readFile(new URL('../src/screens/SessionSecurityScreen.tsx', import.meta.url), 'utf8');
+  const agent = await readFile(new URL('../src/lib/agent.ts', import.meta.url), 'utf8');
+  assert.match(screen, /\{missing\.length \? \(\n\s+<SettingActions>\n\s+<SettingButton label="Renew permissions"/);
+  assert.match(agent, /export async function renewPermissions\(\)/);
+  assert.match(agent, /\(await hasAtgroupScopes\(\)\) \? PERSON_ATGROUP_SCOPE : BASE_SCOPE/);
+  assert.match(agent, /That sign-in was for a different account\./);
+});

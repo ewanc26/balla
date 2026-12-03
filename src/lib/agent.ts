@@ -439,6 +439,24 @@ export async function enableAtgroups(): Promise<void> {
   await setActive(next);
 }
 
+/**
+ * Ask the server again for everything Balla requests, keeping Groups if this
+ * sign-in already has it. A refreshed session keeps the permissions it was
+ * first given, so after a release adds or changes one, only a new approval
+ * picks it up. On the web this leaves the page for the server's approval.
+ */
+export async function renewPermissions(): Promise<void> {
+  const current = session;
+  if (!current) throw new Error('Sign in first.');
+  const scope = (await hasAtgroupScopes()) ? PERSON_ATGROUP_SCOPE : BASE_SCOPE;
+  const next = await signInWithScope(current.did, scope);
+  if (next.did !== current.did) {
+    await next.signOut().catch(() => {});
+    throw new Error('That sign-in was for a different account.');
+  }
+  await setActive(next);
+}
+
 // Group-account sessions for the admin tools. They live in the same OAuth
 // store (keyed by the group's DID) but never in the account registry, so a
 // group never shows in Settings → Accounts or becomes the active account.
