@@ -127,11 +127,11 @@ test('all three host-check screens keep using the shared probe', () => {
 test('release documents the bounded host check honestly without changing the grant', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.3.1');
-  assert.equal(appJson.expo.version, '1.3.1');
+  assert.equal(pkg.version, '1.4.0');
+  assert.equal(appJson.expo.version, '1.4.0');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.1<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.4\.0<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
@@ -142,5 +142,5 @@ test('release documents the bounded host check honestly without changing the gra
   assert.match(read('../site/features.html'), /bounded deadline/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 130);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 131);
 });

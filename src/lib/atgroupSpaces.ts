@@ -496,3 +496,79 @@ export async function findFollowedAtgroups(
   await Promise.all(Array.from({ length: concurrency }, worker));
   return found;
 }
+
+export type GroupQueueSubject = {
+  subject: string;
+  status: 'open' | 'resolved';
+  createdAt: string;
+  updatedAt: string;
+  reportCount: number;
+  handle: string | null;
+};
+
+export type GroupQueueEvent = {
+  id: string;
+  createdAt: string;
+  kind: string;
+  by: string | null;
+  reason?: string;
+  note?: string;
+  status?: string;
+};
+
+/** The group's moderation queue, as the group itself. */
+export async function loadGroupQueue(
+  gs: GroupSession,
+  status: 'open' | 'resolved',
+): Promise<GroupQueueSubject[]> {
+  const out = await new Client(gs.session as never).call(org.atgrp.mod.querySubjects, {
+    status,
+    sort: status === 'open' ? 'oldest' : 'updated',
+    limit: 50,
+  } as never);
+  return (out.subjects ?? []).map((s: any) => ({
+    subject: s.subject,
+    status: s.status,
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt,
+    reportCount: s.reportCount ?? 0,
+    handle: s.actor?.handle ?? null,
+  }));
+}
+
+/** One subject's history, and the reported record when the group can read it. */
+export async function loadGroupSubject(
+  gs: GroupSession,
+  subject: string,
+): Promise<{ events: GroupQueueEvent[]; record: { value: unknown; takenDown: boolean } | null }> {
+  const out: any = await new Client(gs.session as never).call(org.atgrp.mod.querySubjectHistory, {
+    subject,
+    limit: 50,
+  } as never);
+  return {
+    events: (out.events ?? []).map((e: any) => ({
+      id: e.eventId,
+      createdAt: e.createdAt,
+      kind: (e.event?.$type ?? '').split('#')[1] ?? 'event',
+      by: e.creator?.handle ?? e.createdBy ?? null,
+      reason: e.event?.reasonType,
+      note: e.event?.reason ?? e.event?.note,
+      status: e.event?.status,
+    })),
+    record: out.record ? { value: out.record.value, takenDown: !!out.record.takenDown } : null,
+  };
+}
+
+/** Resolve or reopen a subject, with an optional note for the record. */
+export async function setGroupSubjectStatus(
+  gs: GroupSession,
+  subject: string,
+  status: 'open' | 'resolved',
+  note?: string,
+) {
+  await new Client(gs.session as never).call(org.atgrp.mod.updateSubject, {
+    subject,
+    status,
+    ...(note?.trim() ? { note: note.trim() } : {}),
+  } as never);
+}

@@ -43,7 +43,7 @@ test('the social check stays within the read-only lexicon set', () => {
 
 test('no new scope or dependency is introduced', () => {
   const scopes = metadata.scope.split(/\s+/).filter(Boolean);
-  assert.equal(scopes.length, 130);
+  assert.equal(scopes.length, 131);
   assert.equal(
     scopes.some((scope) => /site\.standard|pub\.leaflet/i.test(scope)),
     false
@@ -55,8 +55,8 @@ test('no new scope or dependency is introduced', () => {
 test('release notes describe the honest boundary', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.3.1');
-  assert.equal(appJson.expo.version, '1.3.1');
+  assert.equal(pkg.version, '1.4.0');
+  assert.equal(appJson.expo.version, '1.4.0');
   assert.match(changelog, /## 0\.38\.0/);
   assert.match(changelog, /social signals/);
   assert.match(changelog, /no graph writes/);

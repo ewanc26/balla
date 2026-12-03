@@ -195,7 +195,7 @@ test('search scopes are exact, include every destination RPC and omit the v1 sea
   );
   const tokens = metadata.scope.split(/\s+/).filter(Boolean);
   const audience = 'aud=did:web:api.eurosky.network#bsky_appview';
-  assert.equal(tokens.length, 130);
+  assert.equal(tokens.length, 131);
   assert.equal(/repo:\*|rpc:\*|blob:\*/.test(metadata.scope), false);
 
   for (const method of [

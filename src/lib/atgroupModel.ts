@@ -37,6 +37,7 @@ export const ATGROUP_ADMIN_SCOPES = [
   'space:org.atgrp.members?action=read',
   'include:org.atgrp.authManageBasic',
   'include:org.atgrp.authManageMembers',
+  'include:org.atgrp.authModerate',
   'space:click.croft.balla.wall?manage=create&manage=update',
 ] as const;
 
@@ -362,4 +363,41 @@ export function groupModerationEventCopy(kind: string): string {
     default:
       return 'Moderation update';
   }
+}
+
+/** A report reason as moderators read it, from `org.atgrp.mod.defs#reason…`. */
+export function groupReportReasonLabel(reasonType: string | undefined): string {
+  const id = (reasonType ?? '').split('#reason')[1]?.toLowerCase();
+  return GROUP_REPORT_REASONS.find((r) => r.id === id)?.label ?? 'Something else';
+}
+
+/** What a queue history event is called on a moderator's screen. */
+export function groupQueueEventCopy(kind: string, status?: string): string {
+  switch (kind) {
+    case 'reportEvent':
+      return 'Reported';
+    case 'appealEvent':
+      return 'Appealed';
+    case 'statusEvent':
+      return status === 'resolved' ? 'Marked resolved' : 'Reopened';
+    case 'labelEvent':
+      return 'Labelled';
+    case 'tagEvent':
+      return 'Tagged';
+    case 'ejectEvent':
+      return 'Removed from the group';
+    default:
+      return 'Updated';
+  }
+}
+
+/** What a reported subject is: an account (a DID) or a post in a space (a URI). */
+export function groupSubjectKind(subject: string): 'account' | 'record' {
+  return subject.startsWith('did:') ? 'account' : 'record';
+}
+
+/** Text to show for a reported record's value, if it carries any. */
+export function groupRecordText(value: unknown): string | null {
+  const text = (value as { text?: unknown } | null)?.text;
+  return typeof text === 'string' && text.trim() ? text : null;
 }

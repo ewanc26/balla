@@ -4,7 +4,7 @@ Last updated: **23 November 2026**.
 
 Balla no longer requests `repo:*` or `rpc:*` for the AppView. The metadata
 declares only the collections and RPC endpoints the client currently calls:
-the scope currently has **130 tokens**. Chat is a separate service with its own
+the scope currently has **131 tokens**. Chat is a separate service with its own
 audience, documented below. The composer and reply mention pickers reuse the
 existing `searchActors` grant, so they do not change the token count.
 
@@ -283,4 +283,5 @@ as the group. The host keeps only what the approving member's roles hold:
 | `space:org.atgrp.meta?action=read`, `space:org.atgrp.members?action=read` | Reading the group as the group |
 | `include:org.atgrp.authManageBasic` | Editing the about record |
 | `include:org.atgrp.authManageMembers` | Join requests, invites, roles and removal |
+| `include:org.atgrp.authModerate` | The group's report queue: read reports and their history, resolve or reopen with a note. The host limits it to what the signing-in member's roles allow |
 | `space:click.croft.balla.wall?manage=create&manage=update` | Turning the wall on |
