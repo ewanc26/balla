@@ -60,7 +60,8 @@ export function SettingsScreen({ navigation }: { navigation: any }) {
       <View
         style={[
           styles.card,
-          { backgroundColor: p.card, borderColor: p.divider },
+          // The same gap every section leaves below itself.
+          { backgroundColor: p.card, borderColor: p.divider, marginBottom: 14 },
           cardShadow,
         ]}
       >
