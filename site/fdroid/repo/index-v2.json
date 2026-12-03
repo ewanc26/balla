@@ -14,7 +14,7 @@
       }
     },
     "address": "https://balla.croft.click/fdroid/repo",
-    "timestamp": 1796275701000,
+    "timestamp": 1796276411000,
     "categories": {
       "Internet": {
         "name": {
@@ -32,7 +32,7 @@
         ],
         "changelog": "https://github.com/ewanc26/balla/blob/main/CHANGELOG.md",
         "issueTracker": "https://github.com/ewanc26/balla/issues",
-        "lastUpdated": 1796275701000,
+        "lastUpdated": 1796276411000,
         "license": "AGPL-3.0-only",
         "sourceCode": "https://github.com/ewanc26/balla",
         "webSite": "https://balla.croft.click",
@@ -56,6 +56,51 @@
         "preferredSigner": "c5ce1288b0b408c4767ae73bee5ff324db0770f339253cccbb622bc03ba705e6"
       },
       "versions": {
+        "ff049ea79fdd586e75656b58f58b66acc691d912b51f660bd762eb2d7c9aef06": {
+          "added": 1796276411000,
+          "file": {
+            "name": "/balla-1.1.1.apk",
+            "sha256": "ff049ea79fdd586e75656b58f58b66acc691d912b51f660bd762eb2d7c9aef06",
+            "size": 50440438
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
+            "versionName": "1.1.1",
+            "versionCode": 1001001,
+            "usesSdk": {
+              "minSdkVersion": 24,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "c5ce1288b0b408c4767ae73bee5ff324db0770f339253cccbb622bc03ba705e6"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.VIBRATE"
+              },
+              {
+                "name": "android.permission.CAMERA"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "click.croft.balla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        },
         "7df585ff347a68005c51cd0255ed4c1faf2dbc73856c200b634fdaab1dbf3409": {
           "added": 1796275701000,
           "file": {
