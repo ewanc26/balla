@@ -106,6 +106,7 @@ import { AccountPreferencesProvider } from './src/lib/accountPreferences';
 import { restore, setOnAccountChanged, setOnLoggedOut } from './src/lib/agent';
 import { invalidateIdentity } from './src/lib/identityCache';
 import { installWebAccessibility } from './src/lib/accessibility';
+import { installWebPageColours } from './src/lib/webPageColours';
 import { webLinking } from './src/lib/webLinking';
 import { PREVIEW_WARNING, usePalette, useResolvedScheme } from './src/theme';
 import {
@@ -239,6 +240,12 @@ export default function App() {
   useEffect(() => {
     installWebAccessibility(p.accent);
   }, [p.accent]);
+
+  // Paint the page behind the app in the chrome colour, so iOS Safari's
+  // status bar and toolbar areas match the header and tab bar (not white).
+  useEffect(() => {
+    installWebPageColours(p.chrome, scheme);
+  }, [p.chrome, scheme]);
 
   const layout = navigationLayout(width);
   const showLeft = layout.leftRail;
