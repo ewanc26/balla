@@ -25,6 +25,8 @@
   "dependencies": {
     "@atproto/api": "^0.32.3",
     "@atproto/common-web": "^0.5.19",
+    "@atproto/lex": "0.0.0-spaces-alpha-20261124235736",
+    "@atproto/lex-space": "0.0.0-spaces-alpha-20261124235736",
     "@atproto/oauth-client-expo": "^0.2.14",
     "@expo/metro-runtime": "~58.0.17",
     "@expo/vector-icons": "^15.0.2",
@@ -37,6 +39,7 @@
     "expo": "~58.1.0",
     "expo-alternate-app-icons": "^11.0.0",
     "expo-clipboard": "~58.0.4",
+    "expo-crypto": "~58.0.9",
     "expo-dev-client": "~58.0.22",
     "expo-file-system": "~58.0.14",
     "expo-font": "~58.0.12",
