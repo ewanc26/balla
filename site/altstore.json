@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.4.1",
+          "buildVersion": "1004001",
+          "date": "2026-12-03",
+          "localizedDescription": "- Group roles. A member's ⋯ menu in Manage group lists every role the group defines, ticked when they hold it, instead of only Make admin / Remove admin. Roles you may not assign are greyed out; Save roles turns on only for a real change you're allowed to make, and a member always keeps at least one role.\n- Videos stop behind other screens. Opening the composer, Settings or anything else over the feed now pauses its videos even while they're still loading, and a video that starts late while another screen is in front is paused at once.\n- No scope, dependency or metadata change.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.4.1/Balla-1.4.1.ipa",
+          "size": 15141220,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.4.0",
           "buildVersion": "1004000",
           "date": "2026-12-03",
