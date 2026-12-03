@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.2.1",
+          "buildVersion": "1002001",
+          "date": "2026-12-03",
+          "localizedDescription": "- One frame on desktop. Profiles, Settings, threads and other screens opened over the feed keep Balla's top bar and left sidebar on wide windows, instead of a separate header squeezed into the reading column. Their own header is a page title, with a back arrow and the title left-aligned, not a second bar. Phones are unchanged.\n- The sidebar shows where you are. Settings, Feeds, Lists and Messages light their own entry, including on their sub-screens; a screen opened from a tab, such as a profile, keeps that tab lit.\n- Draft recovery. “Restore draft” and “Discard and start fresh” have space between them.\n- No scope, dependency or metadata change.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.2.1/Balla-1.2.1.ipa",
+          "size": 15132384,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.2.0",
           "buildVersion": "1002000",
           "date": "2026-12-03",
