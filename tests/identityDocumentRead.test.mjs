@@ -98,5 +98,5 @@ test('public copy and version parity match the bounded identity-read slice', () 
   assert.match(read('../site/features.html'), /DID-document reads now share the one bounded deadline/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 112);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
 });

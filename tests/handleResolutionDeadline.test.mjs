@@ -121,8 +121,8 @@ test('public copy and version parity match the bounded handle-resolution slice',
   const metadata = read('../oauth-client-metadata.json');
   assert.equal(
     createHash('sha256').update(metadata).digest('hex'),
-    '62ed29fa0518cce5ba4fc6290459cde40e4e2b7bf81250216a8c2b48a671eb29',
+    '793334b64d9205c670b29d0f36455d31296a3ba80eb40c551478c65f9c0fb5dc',
   );
   const client = JSON.parse(metadata);
-  assert.equal(client.scope.split(/\s+/).filter(Boolean).length, 112);
+  assert.equal(client.scope.split(/\s+/).filter(Boolean).length, 124);
 });

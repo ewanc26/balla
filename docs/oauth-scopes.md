@@ -4,9 +4,15 @@ Last updated: **23 November 2026**.
 
 Balla no longer requests `repo:*` or `rpc:*` for the AppView. The metadata
 declares only the collections and RPC endpoints the client currently calls:
-the scope currently has **112 tokens**. Chat is a separate service with its own
+the scope currently has **124 tokens**. Chat is a separate service with its own
 audience, documented below. The composer and reply mention pickers reuse the
 existing `searchActors` grant, so they do not change the token count.
+
+Twelve of those tokens are for Atmosphere groups and are **not requested at
+ordinary sign-in**. `src/lib/agent.ts` signs in with `BASE_SCOPE`, the
+metadata minus these, so a PDS that cannot do spaces still lets people in.
+They are asked for only when someone presses Switch on Groups, or signs Balla
+in as a group from Manage group. See [Atmosphere groups](#atmosphere-groups).
 
 ## Repository writes
 
@@ -246,3 +252,29 @@ show the collection and RPC list above, not “access to nearly everything”.
 The inventory is based on every `agent.*` call in `src/`. If a future feature
 adds a collection or endpoint, add its scope in the same change and document the
 re-authorisation step. Do not restore a wildcard to avoid updating this list.
+
+## Atmosphere groups
+
+Person-side tokens, requested by Switch on Groups on the person's own PDS.
+They mirror `org.atgrp.authParticipate`, listed token by token so a PDS that
+cannot resolve that permission set still reads them, plus the wall:
+
+| Scope | Used by |
+| --- | --- |
+| `space:org.atgrp.meta?authority=*&skey=self&action=read` | Reading a group's profile and join policy |
+| `space:org.atgrp.members?authority=*&collection=org.atgrp.confirmation&action=read&action=create&action=update&action=delete` | Reading the roster as a member, finding the groups they confirmed (`listSpaces` checks `skey=*`, so no `skey` here); writing and removing their own confirmation |
+| `space:org.atgrp.inbox?authority=self&skey=self&action=read&manage=create` | Making the person's invites inbox and reading invites |
+| `space:click.croft.balla.wall?authority=*&skey=self&collection=click.croft.balla.wallPost&action=read&action=create&action=delete` | Reading a group's wall, posting and deleting one's own posts |
+| `rpc:org.atgrp.requestJoin?aud=*` | Asking to join, or redeeming an invite |
+| `rpc:org.atgrp.cancelJoinRequest?aud=*` | Withdrawing a request |
+| `rpc:org.atgrp.leaveGroup?aud=*` | Leaving |
+
+Group-account tokens, requested at the group host when a member signs Balla in
+as the group. The host keeps only what the approving member's roles hold:
+
+| Scope | Used by |
+| --- | --- |
+| `space:org.atgrp.meta?action=read`, `space:org.atgrp.members?action=read` | Reading the group as the group |
+| `include:org.atgrp.authManageBasic` | Editing the about record |
+| `include:org.atgrp.authManageMembers` | Join requests, invites, roles and removal |
+| `space:click.croft.balla.wall?manage=create&manage=update` | Turning the wall on |

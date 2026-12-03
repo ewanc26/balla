@@ -202,5 +202,5 @@ test('release documents the port fix honestly without changing the grant', () =>
   assert.match(read('../site/features.html'), /explicit HTTPS port/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 112);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
 });
