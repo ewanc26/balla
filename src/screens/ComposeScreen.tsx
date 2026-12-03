@@ -14,6 +14,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import EmojiPicker from 'rn-emoji-keyboard';
+import { CharRing, ComposerPill, DiscardSheet, ToolbarIcon } from '../components/ComposerChrome';
+import { insertAtSelection, publishLabel, replyPillLabel } from '../lib/composerChromeModel.ts';
+import { useWideControls } from '../lib/useWideControls';
 import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
@@ -354,30 +358,7 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
     results: mentionResults,
   } = useMentionSuggestions(text, selection, !sending);
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      title: 'Create post',
-      headerRight: () => (
-        <Pressable
-          onPress={() => setDraftsOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Open your saved drafts"
-          style={({ pressed }) => ({
-            minWidth: 44,
-            minHeight: 44,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 10,
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <Text style={{ color: p.accent, fontSize: 14, fontWeight: '700' }}>
-            Drafts
-          </Text>
-        </Pressable>
-      ),
-    });
-  }, [navigation, p.accent]);
+
 
   useEffect(() => {
     // Device preferences load after the first render. Wait for the draft
@@ -988,8 +969,8 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
     };
   }
 
-  async function saveServerDraft() {
-    if (savingDraft || sending) return;
+  async function saveServerDraft(): Promise<boolean> {
+    if (savingDraft || sending) return false;
     setSavingDraft(true);
     setError(null);
     try {
@@ -1005,8 +986,10 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
       setNotice(
         'Draft saved to your Bluesky account. Photos and videos need adding again when you reopen it.'
       );
+      return true;
     } catch (err) {
       setError(describeFailure(err, 'Could not save the draft. Try again.'));
+      return false;
     } finally {
       setSavingDraft(false);
     }
@@ -1296,6 +1279,84 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
     }
   }
 
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  const insets = useSafeAreaInsets();
+  const wideWindow = useWideControls();
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const hasContent = text.trim().length > 0 || images.length > 0 || !!video || pending.length > 0;
+  const threadLength = pending.length + 1;
+  const publishWord = publishLabel(pending.length || editingIndex !== null ? threadLength : 1);
+
+  function onCancel() {
+    if (sending) return;
+    if (hasContent && !publishedDone) setDiscardOpen(true);
+    else navigation.goBack();
+  }
+
+  // Cancel, Drafts and the publish button sit in the header, as upstream.
+  // The handlers read the latest state through refs, so the header never
+  // acts on a stale post.
+  const cancelRef = useRef(onCancel);
+  cancelRef.current = onCancel;
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: '',
+      headerLeft: () => (
+        <Pressable
+          onPress={() => cancelRef.current()}
+          accessibilityRole="button"
+          accessibilityLabel="Cancel"
+          accessibilityHint="Closes the composer; asks before discarding what you wrote"
+          style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, opacity: pressed ? 0.5 : 1 })}
+        >
+          <Text style={{ color: p.accent, fontSize: 16 }}>Cancel</Text>
+        </Pressable>
+      ),
+      headerRight: () => (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 8 }}>
+          <Pressable
+            onPress={() => setDraftsOpen(true)}
+            disabled={sending}
+            accessibilityRole="button"
+            accessibilityLabel="Open your saved drafts"
+            style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, opacity: pressed ? 0.5 : 1 })}
+          >
+            <Text style={{ color: p.accent, fontSize: 15, fontWeight: '600' }}>Drafts</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void sendRef.current(false)}
+            disabled={blocked}
+            accessibilityRole="button"
+            accessibilityLabel={
+              pending.length || editingIndex !== null
+                ? `Post all ${pending.length + 1} posts as one thread`
+                : 'Publish post'
+            }
+            accessibilityState={{ disabled: blocked, busy: sending }}
+            style={({ pressed }) => ({
+              backgroundColor: p.accent,
+              opacity: pressed || blocked ? 0.5 : 1,
+              borderRadius: 999,
+              minHeight: 34,
+              minWidth: 64,
+              paddingHorizontal: 16,
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}
+          >
+            {sending ? (
+              <ActivityIndicator color={p.onAccent} size="small" />
+            ) : (
+              <Text style={{ color: p.onAccent, fontWeight: '700', fontSize: 15 }}>{publishWord}</Text>
+            )}
+          </Pressable>
+        </View>
+      ),
+    });
+  }, [navigation, p.accent, p.onAccent, blocked, sending, pending.length, editingIndex, publishWord]);
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: p.bg }}
@@ -1437,64 +1498,44 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
             cardShadow,
           ]}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
             <Avatar
               avatar={profile && profile.avatar}
               displayName={
                 (profile && (profile.displayName || profile.handle)) || 'You'
               }
-              size={40}
+              size={42}
             />
-            <View style={{ marginLeft: 10, flex: 1, minWidth: 0 }}>
-              <Text
-                style={{ color: p.text, fontSize: 15, fontWeight: '700' }}
-                numberOfLines={1}
-              >
-                {(profile && (profile.displayName || profile.handle)) || 'You'}
-              </Text>
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}
-              >
-                <Text style={{ color: p.secondary, fontSize: 13 }}>Public</Text>
-                <Ionicons
-                  name="globe-outline"
-                  size={12}
-                  color={p.secondary}
-                  style={{ marginLeft: 4 }}
-                />
-                <Text style={{ color: p.secondary, fontSize: 13 }}>
-                  {' · Anyone on Bluesky'}
-                </Text>
-              </View>
-            </View>
+            <TextInput
+              ref={editorRef}
+              autoFocus
+              multiline
+              editable={!sending}
+              placeholder={pending.length || editingIndex !== null ? 'Add another post' : "What's up?"}
+              placeholderTextColor={p.secondary}
+              accessibilityLabel="Post text"
+              value={text}
+              onChangeText={setText}
+              selection={selection}
+              onSelectionChange={(event) =>
+                setSelection(event.nativeEvent.selection)
+              }
+              style={[
+                {
+                  flex: 1,
+                  marginLeft: 10,
+                  color: p.text,
+                  fontSize: font(18),
+                  lineHeight: font(25),
+                  paddingTop: 8,
+                  paddingBottom: 14,
+                  minHeight: 140,
+                  textAlignVertical: 'top',
+                },
+                webInputReset,
+              ]}
+            />
           </View>
-
-          <TextInput
-            ref={editorRef}
-            autoFocus
-            multiline
-            editable={!sending}
-            placeholder="What's on your mind?"
-            placeholderTextColor={p.secondary}
-            value={text}
-            onChangeText={setText}
-            selection={selection}
-            onSelectionChange={(event) =>
-              setSelection(event.nativeEvent.selection)
-            }
-            style={[
-              {
-                color: p.text,
-                fontSize: font(17),
-                lineHeight: font(24),
-                paddingVertical: 14,
-                minHeight: 140,
-                marginTop: 4,
-                textAlignVertical: 'top',
-              },
-              webInputReset,
-            ]}
-          />
 
           {mentionQuery && !sending ? (
             <MentionSuggestions
@@ -1620,240 +1661,6 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
               </Text>
             </View>
           ) : null}
-
-          <View
-            style={[
-              styles.mediaBar,
-              { borderTopColor: p.divider, borderBottomColor: p.divider },
-            ]}
-          >
-            <View style={styles.mediaBarTop}>
-              <Text style={{ color: p.secondary, fontSize: 12, flexShrink: 1 }}>
-                {mediaBusy === 'caption'
-                  ? 'Adding captions…'
-                  : mediaBusy === 'video'
-                    ? videoStatus
-                      ? describeVideoJob(videoStatus)
-                      : 'Preparing video…'
-                    : mediaBusy
-                      ? 'Preparing photos…'
-                      : videoError
-                        ? 'Video not ready'
-                        : video
-                          ? 'Video attached'
-                          : `${images.length}/${MAX_COMPOSER_IMAGES} photos`}
-              </Text>
-              {mediaBusy ? (
-                <ActivityIndicator size="small" color={p.accent} />
-              ) : null}
-            </View>
-            <View style={styles.mediaButtons}>
-              <MediaButton
-                icon="images-outline"
-                label="Photo"
-                accessibilityLabel="Add photos to this post"
-                onPress={() => void pickFromLibrary()}
-                disabled={!!mediaBusy || sending || images.length >= MAX_COMPOSER_IMAGES}
-              />
-              <MediaButton
-                icon="camera-outline"
-                label="Camera"
-                accessibilityLabel="Take a photo for this post"
-                onPress={() => void takePhoto()}
-                disabled={!!mediaBusy || sending || images.length >= MAX_COMPOSER_IMAGES}
-              />
-              <MediaButton
-                icon="videocam-outline"
-                label="Video"
-                accessibilityLabel="Add an MP4 video or animated GIF to this post"
-                onPress={() => void pickVideo()}
-                disabled={
-                  !!mediaBusy || sending || !!video || images.length > 0
-                }
-              />
-              <MediaButton
-                icon="link-outline"
-                label="Link"
-                accessibilityLabel="Build a link card from the first web link in your post"
-                onPress={() => void addLinkCard()}
-                disabled={resolvingLink || sending || images.length > 0 || !!video}
-              />
-            </View>
-          </View>
-          {images.length > 0 || video ? (
-            <Text style={{ color: p.secondary, fontSize: 11, marginTop: 4 }}>
-              A post carries one media type. Adding another removes the first.
-            </Text>
-          ) : null}
-
-          <View
-            style={[
-              styles.optionsRow,
-              { borderTopColor: p.divider, borderBottomColor: p.divider },
-            ]}
-          >
-            <Pressable
-              onPress={() => setPlacePickerOpen(true)}
-              disabled={sending}
-              accessibilityRole="button"
-              accessibilityLabel="Add a place name to this post"
-              accessibilityHint="Opens typed place search. Only a name is inserted; no device position is sent and no check-in is written"
-              accessibilityState={{ disabled: sending }}
-              style={({ pressed }) => [
-                styles.optionsButton,
-                { opacity: sending ? 0.5 : pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Ionicons name="location-outline" size={18} color={p.secondary} />
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: p.secondary,
-                  fontSize: 13,
-                  fontWeight: '500',
-                  marginLeft: 6,
-                  flexShrink: 1,
-                }}
-              >
-                Add place name
-              </Text>
-            </Pressable>
-          </View>
-
-          <View
-            style={[
-              styles.optionsRow,
-              { borderTopColor: p.divider, borderBottomColor: p.divider },
-            ]}
-          >
-            <Pressable
-              onPress={() => setOptionsOpen(true)}
-              disabled={sending}
-              accessibilityRole="button"
-              accessibilityLabel="Content warning and post options"
-              accessibilityHint="Opens options for content warnings, languages, replies and quotes"
-              accessibilityState={{ disabled: sending }}
-              style={({ pressed }) => [
-                styles.optionsButton,
-                { opacity: sending ? 0.5 : pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Ionicons
-                name={selfLabels.length ? 'shield' : 'shield-outline'}
-                size={18}
-                color={selfLabels.length ? p.accent : p.secondary}
-              />
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: selfLabels.length ? p.accent : p.secondary,
-                  fontSize: 13,
-                  fontWeight: selfLabels.length ? '700' : '500',
-                  marginLeft: 6,
-                  flexShrink: 1,
-                }}
-              >
-                {selfLabels.length
-                  ? `${selfLabels.length} warning${selfLabels.length === 1 ? '' : 's'}`
-                  : 'Content warning'}
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={15}
-                color={p.secondary}
-                style={{ marginLeft: 2 }}
-              />
-            </Pressable>
-            <View style={[styles.optionsDivider, { backgroundColor: p.divider }]} />
-            <Pressable
-              onPress={() => setOptionsOpen(true)}
-              disabled={sending}
-              accessibilityRole="button"
-              accessibilityLabel="Language and interaction options"
-              accessibilityHint="Opens options for languages, replies and quotes"
-              accessibilityState={{ disabled: sending }}
-              style={({ pressed }) => [
-                styles.optionsButton,
-                { opacity: sending ? 0.5 : pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Ionicons
-                name="language-outline"
-                size={18}
-                color={languages.length ? p.accent : p.secondary}
-              />
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: languages.length ? p.accent : p.secondary,
-                  fontSize: 13,
-                  fontWeight: languages.length ? '700' : '500',
-                  marginLeft: 6,
-                  flexShrink: 1,
-                }}
-              >
-                {languageSummary(languages)}
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={15}
-                color={p.secondary}
-                style={{ marginLeft: 2 }}
-              />
-            </Pressable>
-          </View>
-
-          <View
-            style={[
-              styles.optionsRow,
-              { borderTopColor: p.divider, borderBottomColor: p.divider },
-            ]}
-          >
-            <Pressable
-              onPress={() => void saveServerDraft()}
-              disabled={savingDraft || sending}
-              accessibilityRole="button"
-              accessibilityLabel={activeDraftId ? 'Update saved draft' : 'Save draft'}
-              accessibilityHint="Saves this post to your Bluesky account so you can return to it"
-              accessibilityState={{ disabled: savingDraft || sending }}
-              style={({ pressed }) => [
-                styles.optionsButton,
-                { opacity: savingDraft || sending ? 0.5 : pressed ? 0.7 : 1 },
-              ]}
-            >
-              {savingDraft ? (
-                <ActivityIndicator size="small" color={p.accent} />
-              ) : (
-                <Ionicons
-                  name={activeDraftId ? 'save' : 'save-outline'}
-                  size={18}
-                  color={p.accent}
-                />
-              )}
-              <Text numberOfLines={1} style={{ color: p.accent, fontSize: 13, fontWeight: '600', marginLeft: 6 }}>
-                {savingDraft ? 'Saving…' : activeDraftId ? 'Update draft' : 'Save draft'}
-              </Text>
-            </Pressable>
-            <View style={[styles.optionsDivider, { backgroundColor: p.divider }]} />
-            <Pressable
-              onPress={() => setDraftsOpen(true)}
-              disabled={sending}
-              accessibilityRole="button"
-              accessibilityLabel="Open saved drafts"
-              accessibilityHint="Shows drafts saved to your Bluesky account"
-              accessibilityState={{ disabled: sending }}
-              style={({ pressed }) => [
-                styles.optionsButton,
-                { opacity: sending ? 0.5 : pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Ionicons name="folder-open-outline" size={18} color={p.secondary} />
-              <Text numberOfLines={1} style={{ color: p.secondary, fontSize: 13, fontWeight: '500', marginLeft: 6 }}>
-                Drafts
-              </Text>
-              <Ionicons name="chevron-forward" size={15} color={p.secondary} style={{ marginLeft: 2 }} />
-            </Pressable>
-          </View>
 
           {linkCard ? (
             <View
@@ -2082,126 +1889,178 @@ export function ComposeScreen({ route, navigation }: { route: any; navigation: a
             </Text>
           ) : null}
 
-          <View
-            style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.divider }}
-          />
-
-          <Pressable
-            onPress={() => void addAnother(false)}
-            accessibilityRole="button"
-            accessibilityLabel={
-              editingIndex !== null
-                ? 'Add changes to thread'
-                : 'Add another post to this thread'
-            }
-            accessibilityHint="Queues this post; nothing is published until you tap Post all"
-            accessibilityState={{ disabled: blocked }}
-            disabled={blocked}
-            style={({ pressed }) => [
-              styles.addThread,
-              { backgroundColor: p.accentSoft, opacity: blocked || pressed ? 0.5 : 1 },
-            ]}
-          >
-            <Ionicons
-              name="add-circle-outline"
-              size={20}
-              color={p.accent}
-              style={{ marginRight: 8 }}
-            />
-            <Text style={{ color: p.accent, fontSize: 14, fontWeight: '700' }}>
-              {editingIndex !== null ? 'Add changes to thread' : 'Add another post'}
-            </Text>
-          </Pressable>
-
-          <View style={styles.footer}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text
-                style={{ color: over ? p.danger : p.secondary, fontSize: 13 }}
-              >
-                {count}/{POST_TEXT_MAX_GRAPHEMES}
-              </Text>
-              {over ? (
-                <Text
-                  accessibilityRole="alert"
-                  style={{ color: p.danger, fontSize: 12, marginTop: 2 }}
-                >
-                  {textLimit.message}
-                </Text>
-              ) : preparingVideo ? (
-                <Text
-                  style={{ color: p.secondary, fontSize: 12, marginTop: 2 }}
-                  numberOfLines={1}
-                >
-                  {videoStatus ? describeVideoJob(videoStatus) : 'Preparing video…'}
-                </Text>
-              ) : sending ? (
-                <Text
-                  style={{ color: p.secondary, fontSize: 12, marginTop: 2 }}
-                  numberOfLines={1}
-                >
-                  {postProgress
-                    ? `Publishing post ${postProgress.current} of ${postProgress.total}…`
-                    : uploadProgress
-                      ? `Uploading photo ${uploadProgress.current} of ${uploadProgress.total}…`
-                      : 'Publishing…'}
-                </Text>
-              ) : null}
-            </View>
-            {sending && uploadProgress ? (
-              <Pressable
-                onPress={cancelUpload}
-                accessibilityRole="button"
-                accessibilityLabel="Cancel photo upload"
-                style={({ pressed }) => [
-                  styles.cancelUpload,
-                  {
-                    borderColor: p.divider,
-                    backgroundColor: p.bg,
-                    opacity: pressed ? 0.7 : 1,
-                  },
-                ]}
-              >
-                <Text style={{ color: p.text, fontSize: 14, fontWeight: '600' }}>
-                  Cancel
-                </Text>
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={() => void send(false)}
-                disabled={blocked}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  pending.length || editingIndex !== null
-                    ? `Post all ${pending.length + 1} posts as one thread`
-                    : 'Post'
-                }
-                accessibilityState={{ disabled: blocked, busy: sending }}
-                style={({ pressed }) => ({
-                  backgroundColor: p.accent,
-                  opacity: pressed || blocked ? 0.5 : 1,
-                  borderRadius: CARD_RADIUS,
-                  minHeight: 44,
-                  minWidth: 96,
-                  paddingHorizontal: 20,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                })}
-              >
-                {sending ? (
-                  <ActivityIndicator color={p.onAccent} />
-                ) : (
-                  <Text
-                    style={{ color: p.onAccent, fontWeight: '700', fontSize: 15 }}
-                  >
-                    {pending.length || editingIndex !== null ? 'Post all' : 'Post'}
-                  </Text>
-                )}
-              </Pressable>
-            )}
-          </View>
         </View>
       </ScrollView>
+
+      {sending || over || preparingVideo ? (
+        <View style={[styles.statusLine, { borderTopColor: p.divider, backgroundColor: p.bg }]}>
+          <Text
+            accessibilityRole={over ? 'alert' : undefined}
+            numberOfLines={2}
+            style={{ color: over ? p.danger : p.secondary, fontSize: 12, flex: 1 }}
+          >
+            {over
+              ? textLimit.message
+              : preparingVideo && !sending
+                ? videoStatus ? describeVideoJob(videoStatus) : 'Preparing video…'
+                : postProgress
+                  ? `Publishing post ${postProgress.current} of ${postProgress.total}…`
+                  : uploadProgress
+                    ? `Uploading photo ${uploadProgress.current} of ${uploadProgress.total}…`
+                    : 'Publishing…'}
+          </Text>
+          {sending && uploadProgress ? (
+            <Pressable
+              onPress={cancelUpload}
+              accessibilityRole="button"
+              accessibilityLabel="Cancel photo upload"
+              style={({ pressed }) => [styles.cancelUpload, { borderColor: p.divider, backgroundColor: p.bg, opacity: pressed ? 0.7 : 1 }]}
+            >
+              <Text style={{ color: p.text, fontSize: 14, fontWeight: '600' }}>Cancel</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View style={[styles.pills, { backgroundColor: p.bg }]}>
+        <ComposerPill
+          icon={gatesEqual(gates, DEFAULT_INTERACTION_GATES) ? 'earth-outline' : 'lock-closed-outline'}
+          label={replyPillLabel(gatesEqual(gates, DEFAULT_INTERACTION_GATES) ? null : describeGates(gates))}
+          accessibilityLabel="Who can reply and quote"
+          active={!gatesEqual(gates, DEFAULT_INTERACTION_GATES)}
+          disabled={sending}
+          onPress={() => setOptionsOpen(true)}
+        />
+        {images.length > 0 || video || linkCard ? (
+          <ComposerPill
+            icon={selfLabels.length ? 'shield' : 'shield-outline'}
+            label={selfLabels.length ? `${selfLabels.length} label${selfLabels.length === 1 ? '' : 's'}` : 'Labels'}
+            accessibilityLabel="Content warning and post options"
+            active={selfLabels.length > 0}
+            disabled={sending}
+            onPress={() => setOptionsOpen(true)}
+          />
+        ) : null}
+      </View>
+
+      <View
+        style={[
+          styles.toolbar,
+          { borderTopColor: p.divider, backgroundColor: p.bg, paddingBottom: 6 + insets.bottom },
+        ]}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+          <ToolbarIcon
+            icon="image-outline"
+            accessibilityLabel="Add photos to this post"
+            busy={mediaBusy === 'library'}
+            onPress={() => void pickFromLibrary()}
+            disabled={!!mediaBusy || sending || !!video || images.length >= MAX_COMPOSER_IMAGES}
+          />
+          {Platform.OS === 'web' ? null : (
+            <ToolbarIcon
+              icon="camera-outline"
+              accessibilityLabel="Take a photo for this post"
+              onPress={() => void takePhoto()}
+              disabled={!!mediaBusy || sending || !!video || images.length >= MAX_COMPOSER_IMAGES}
+            />
+          )}
+          <ToolbarIcon
+            icon="videocam-outline"
+            accessibilityLabel="Add an MP4 video or animated GIF to this post"
+            busy={mediaBusy === 'video'}
+            onPress={() => void pickVideo()}
+            disabled={!!mediaBusy || sending || !!video || images.length > 0}
+          />
+          <ToolbarIcon
+            icon="link-outline"
+            accessibilityLabel="Build a link card from the first web link in your post"
+            busy={resolvingLink}
+            onPress={() => void addLinkCard()}
+            disabled={resolvingLink || sending || images.length > 0 || !!video}
+          />
+          <ToolbarIcon
+            icon="location-outline"
+            accessibilityLabel="Add a place name to this post"
+            accessibilityHint="Opens typed place search. Only a name is inserted; no device position is sent and no check-in is written"
+            onPress={() => setPlacePickerOpen(true)}
+            disabled={sending}
+          />
+          {Platform.OS === 'web' && wideWindow ? (
+            <ToolbarIcon
+              icon="happy-outline"
+              accessibilityLabel="Open emoji picker"
+              onPress={() => setEmojiOpen(true)}
+              disabled={sending}
+            />
+          ) : null}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <ToolbarIcon
+            icon="add"
+            accessibilityLabel={editingIndex !== null ? 'Add changes to thread' : 'Add another post to thread'}
+            accessibilityHint="Queues this post; nothing is published until you tap Post All"
+            onPress={() => void addAnother(false)}
+            disabled={blocked}
+          />
+          <Pressable
+            onPress={() => setOptionsOpen(true)}
+            disabled={sending}
+            accessibilityRole="button"
+            accessibilityLabel="Post language"
+            accessibilityHint="Opens options for languages, replies and quotes"
+            style={({ pressed }) => ({ minHeight: 40, justifyContent: 'center', paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}
+          >
+            <Text numberOfLines={1} style={{ color: p.accent, fontSize: 14, fontWeight: '600', maxWidth: 110 }}>
+              {languageSummary(languages)}
+            </Text>
+          </Pressable>
+          <CharRing count={count} max={POST_TEXT_MAX_GRAPHEMES} />
+        </View>
+      </View>
+
+      <EmojiPicker
+        open={emojiOpen}
+        onClose={() => setEmojiOpen(false)}
+        enableSearchBar
+        expandable={false}
+        categoryPosition="top"
+        theme={{
+          backdrop: p.overlay,
+          knob: p.divider,
+          container: p.card,
+          header: p.secondary,
+          skinTonesContainer: p.soft,
+          category: { icon: p.secondary, iconActive: p.accent, container: p.card, containerActive: p.accentSoft },
+          search: { background: p.soft, text: p.text, placeholder: p.secondary, icon: p.secondary },
+          customButton: { icon: p.secondary, iconPressed: p.accent, background: p.soft, backgroundPressed: p.accentSoft },
+          emoji: { selected: p.accentSoft },
+        }}
+        onEmojiSelected={(emoji: { emoji: string }) => {
+          const next = insertAtSelection(text, selection, emoji.emoji);
+          setText(next.text);
+          setSelection({ start: next.cursor, end: next.cursor });
+        }}
+      />
+
+      <DiscardSheet
+        visible={discardOpen}
+        canSave={!!text.trim()}
+        saving={savingDraft}
+        onSave={async () => {
+          const saved = await saveServerDraft();
+          if (saved) {
+            setDiscardOpen(false);
+            navigation.goBack();
+          }
+        }}
+        onDiscard={() => {
+          setDiscardOpen(false);
+          void clearStoredDraft();
+          navigation.goBack();
+        }}
+        onKeepEditing={() => setDiscardOpen(false)}
+      />
 
       {editingMedia ? (
         <AltTextSheet
@@ -3504,6 +3363,24 @@ const styles = StyleSheet.create({
     borderRadius: CARD_RADIUS,
     padding: 10,
     marginTop: 10,
+  },
+  statusLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: 4,
+    paddingRight: 14,
+    paddingTop: 4,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   footer: {
     flexDirection: 'row',

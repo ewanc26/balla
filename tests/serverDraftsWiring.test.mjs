@@ -42,5 +42,6 @@ test('the composer saves and restores drafts through the sheet', () => {
   assert.match(compose, /setDraftsOpen\(true\)/);
   assert.match(compose, /activeDraftId/);
   assert.match(compose, /openServerDraft/);
-  assert.match(compose, /Save draft/);
+  assert.match(compose, /onSave=\{async \(\) => \{\n\s+const saved = await saveServerDraft\(\)/);
+  assert.match(read('../src/components/ComposerChrome.tsx'), /'Save draft'/);
 });
