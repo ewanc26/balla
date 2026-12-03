@@ -401,3 +401,36 @@ export function groupRecordText(value: unknown): string | null {
   const text = (value as { text?: unknown } | null)?.text;
   return typeof text === 'string' && text.trim() ? text : null;
 }
+
+export type RoleChoice = { id: string; name: string; checked: boolean; locked: boolean };
+
+/**
+ * The group's roles as a picker for one member: every role the group defines,
+ * ticked when the member holds it, and locked when the writer may not assign it.
+ */
+export function roleChoices(
+  roles: ReadonlyMap<string, RoleRecord>,
+  assignable: ReadonlySet<string>,
+  held: readonly string[],
+): RoleChoice[] {
+  const has = new Set(held);
+  return [...roles.entries()].map(([id, r]) => ({
+    id,
+    name: r.displayName?.trim() || id,
+    checked: has.has(id),
+    locked: !assignable.has(id),
+  }));
+}
+
+/** Add or drop one role, keeping the original order and never leaving none. */
+export function toggleRole(held: readonly string[], id: string): string[] {
+  if (held.includes(id)) return held.length > 1 ? held.filter((r) => r !== id) : [...held];
+  return [...held, id];
+}
+
+/** Whether two role lists differ, ignoring order. */
+export function rolesChanged(before: readonly string[], after: readonly string[]): boolean {
+  if (before.length !== after.length) return true;
+  const b = new Set(before);
+  return after.some((r) => !b.has(r));
+}

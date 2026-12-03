@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import {
   agent,
   restoreGroupSession,
@@ -22,8 +22,12 @@ import {
 import {
   assignableRoles,
   atgroupFailureCopy,
+  canChangeRoles,
   canEject,
   memberActions,
+  roleChoices,
+  rolesChanged,
+  toggleRole,
 } from '../lib/atgroupModel';
 import {
   AtgroupButton,
@@ -44,6 +48,7 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
   const p = usePalette();
   const group = route.params.did as Did;
   const [gs, setGs] = useState<GroupSession | null>(null);
+  const [draftRoles, setDraftRoles] = useState<string[]>([]);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [members, setMembers] = useState<AtgroupMembers | null>(null);
   const [requests, setRequests] = useState<Request[] | null>(null);
@@ -265,9 +270,8 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
         <AtgroupCard>
           <AtgroupHeading>Members</AtgroupHeading>
           {members.roster.map((m) => {
-            const isAdmin = m.roles.includes('admin');
             const self = m.did === approver;
-            const canRole = actions.has('assign') && members.roles.has('admin') && assignable.has('admin');
+            const canRole = actions.has('assign') && assignable.size > 0;
             const canRemove = actions.has('eject') && canEject(assignable, m.roles);
             const name = names[m.did] || m.did;
             const working = busy === `role:${m.did}` || busy === `eject:${m.did}`;
@@ -286,30 +290,55 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
                     accessibilityLabel={`Options for ${name}`}
                     kind="link"
                     busy={working}
-                    onPress={() => setMenuFor(m.did)}
+                    onPress={() => {
+                      setDraftRoles(m.roles);
+                      setMenuFor(m.did);
+                    }}
                   />
                 ) : null}
                 <AtgroupSheet visible={menuFor === m.did} title={name} onClose={() => setMenuFor(null)}>
                   {canRole ? (
-                    <AtgroupButton
-                      label={isAdmin ? 'Remove admin' : 'Make admin'}
-                      kind="secondary"
-                      stretch
-                      onPress={() => {
-                        setMenuFor(null);
-                        run(
-                          `role:${m.did}`,
-                          () =>
-                            putMembership(
-                              gs,
-                              m.did as Did,
-                              isAdmin ? m.roles.filter((r) => r !== 'admin') : [...m.roles, 'admin'],
-                            ),
-                          'That role could not be changed.',
-                          'Roles updated.',
-                        );
-                      }}
-                    />
+                    <View style={{ marginBottom: 8 }}>
+                      <AtgroupNote>Roles</AtgroupNote>
+                      {roleChoices(members.roles, assignable, draftRoles).map((r) => (
+                        <Pressable
+                          key={r.id}
+                          disabled={r.locked}
+                          onPress={() => setDraftRoles((d) => toggleRole(d, r.id))}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: r.checked, disabled: r.locked }}
+                          accessibilityLabel={r.locked ? `${r.name}, you can't change this role` : r.name}
+                          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: r.locked ? 0.5 : 1 }}
+                        >
+                          <View
+                            style={{
+                              width: 20,
+                              height: 20,
+                              borderRadius: 5,
+                              borderWidth: 2,
+                              borderColor: r.checked ? p.accent : p.secondary,
+                              backgroundColor: r.checked ? p.accent : 'transparent',
+                            }}
+                          />
+                          <Text style={{ color: p.text, fontSize: 15 }}>{r.name}</Text>
+                        </Pressable>
+                      ))}
+                      <AtgroupButton
+                        label="Save roles"
+                        stretch
+                        disabled={!rolesChanged(m.roles, draftRoles) || !canChangeRoles(assignable, m.roles, draftRoles)}
+                        onPress={() => {
+                          const next = draftRoles;
+                          setMenuFor(null);
+                          run(
+                            `role:${m.did}`,
+                            () => putMembership(gs, m.did as Did, next),
+                            'Those roles could not be saved.',
+                            'Roles updated.',
+                          );
+                        }}
+                      />
+                    </View>
                   ) : null}
                   {canRemove ? (
                     <AtgroupButton
