@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  SettingActions,
   SettingButton,
   SettingLinkRow,
   SettingNote,
@@ -73,7 +74,9 @@ export function AppViewScreen() {
       </SettingSection>
 
       <SettingSection title="Public health check" detail={APPVIEW_HEALTH_COPY.measures}>
-        <SettingButton label="Check AppView health" onPress={() => void check()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Check AppView health" onPress={() => void check()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="Result" value={appViewHealthText(probe)} />
         {probe?.detail && probe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={probe.detail} />

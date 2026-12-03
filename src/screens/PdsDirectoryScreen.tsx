@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import {
+  SettingActions,
   SettingButton,
   SettingLinkRow,
   SettingNote,
@@ -157,7 +158,9 @@ export function PdsDirectoryScreen({ navigation }: { navigation: any }) {
                     : directoryCopy(state)}
                 </Text>
               </View>
-              <SettingButton label="Refresh list" onPress={() => void load(true)} busy={loading} />
+              <SettingActions>
+                <SettingButton label="Refresh list" onPress={() => void load(true)} busy={loading} />
+              </SettingActions>
             </SettingSection>
 
             {chosen ? (

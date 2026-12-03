@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { CARD_RADIUS, cardShadow, usePalette } from '../theme';
 import { touchTargetStyle } from '../lib/accessibility';
@@ -230,6 +231,15 @@ export function SettingChoice<T extends string>({
   );
 }
 
+/**
+ * A card's action buttons, inset to the card's padding: stacked full width on
+ * a phone, side by side and sized to their labels on a wide window.
+ */
+export function SettingActions({ children }: { children: React.ReactNode }) {
+  const wide = useWideControls();
+  return <View style={[styles.actions, wide && styles.actionsWide]}>{children}</View>;
+}
+
 export function SettingButton({
   label,
   onPress,
@@ -242,6 +252,7 @@ export function SettingButton({
   disabled?: boolean;
 }) {
   const p = usePalette();
+  const wide = useWideControls();
   return (
     <Pressable
       onPress={onPress}
@@ -250,6 +261,7 @@ export function SettingButton({
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.button,
+        wide && WIDE_BUTTON_STYLE,
         {
           backgroundColor: p.accent,
           opacity: pressed || busy || disabled ? 0.6 : 1,
@@ -327,6 +339,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  actions: {
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  actionsWide: { flexDirection: 'row', flexWrap: 'wrap' },
   button: {
     ...touchTargetStyle,
     borderRadius: 8,

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  SettingActions,
   SettingButton,
   SettingChoice,
   SettingNote,
@@ -103,11 +104,13 @@ export function IdentitySettingsScreen() {
       <SettingSection title="On-device cache">
         <SettingValueRow label="Last lookup" value={SOURCE_LABELS[source] || SOURCE_LABELS.none} />
         <SettingValueRow label="Saved identities" value={`${stats.entries} of ${stats.limit}`} />
-        <SettingButton
-          label="Clear identity cache"
-          onPress={() => void clearIdentityCache()}
-          disabled={stats.entries === 0}
-        />
+        <SettingActions>
+          <SettingButton
+            label="Clear identity cache"
+            onPress={() => void clearIdentityCache()}
+            disabled={stats.entries === 0}
+          />
+        </SettingActions>
       </SettingSection>
 
       <SettingNote>

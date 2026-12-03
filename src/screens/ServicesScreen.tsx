@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  SettingActions,
   SettingButton,
   SettingLinkRow,
   SettingNote,
@@ -405,7 +406,9 @@ export function ServicesScreen() {
           <SettingButton label="Save resolver" onPress={() => void save()} busy={busy} />
           <SettingButton label="Use default" onPress={() => void reset()} busy={busy} disabled={isDefault} />
         </View>
-        <SettingButton label="Test resolver" onPress={() => void checkResolver()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Test resolver" onPress={() => void checkResolver()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="Resolver result" value={probeValue(resolverProbe)} />
         {resolverProbe?.detail && resolverProbe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={resolverProbe.detail} />
@@ -436,7 +439,9 @@ export function ServicesScreen() {
           <SettingButton label="Save directory" onPress={() => void savePlc()} busy={busy} />
           <SettingButton label="Use default" onPress={() => void resetPlc()} busy={busy} disabled={plcIsDefault} />
         </View>
-        <SettingButton label="Test directory" onPress={() => void checkPlc()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Test directory" onPress={() => void checkPlc()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="Directory result" value={probeValue(plcProbe)} />
         {plcProbe?.detail && plcProbe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={plcProbe.detail} />
@@ -489,12 +494,14 @@ export function ServicesScreen() {
             disabled={!placesEnabled || placesIsDefault}
           />
         </View>
-        <SettingButton
-          label="Test typed search"
-          onPress={() => void checkPlaces()}
-          busy={busy}
-          disabled={!placesEnabled}
-        />
+        <SettingActions>
+          <SettingButton
+            label="Test typed search"
+            onPress={() => void checkPlaces()}
+            busy={busy}
+            disabled={!placesEnabled}
+          />
+        </SettingActions>
         <SettingValueRow label="Places result" value={placesEnabled ? probeValue(placesProbe) : 'Off — no request was made'} />
         {placesEnabled && placesProbe?.detail && placesProbe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={placesProbe.detail} />
@@ -513,25 +520,33 @@ export function ServicesScreen() {
         detail="These DIDs and audiences are written into this sign-in’s OAuth scope. They are shown as facts: Balla cannot honestly repoint them without asking you to authorise again."
       >
         <SettingValueRow label={SERVICE_SLOT_COPY.appview.label} value={DEFAULT_SERVICES.appviewAudience} />
-        <SettingButton label="Test AppView" onPress={() => void checkAppview()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Test AppView" onPress={() => void checkAppview()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="AppView result" value={probeValue(appviewProbe)} />
         {appviewProbe?.detail && appviewProbe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={appviewProbe.detail} />
           : null}
         <SettingValueRow label={SERVICE_SLOT_COPY.chat.label} value={DEFAULT_SERVICES.chatAudience} />
-        <SettingButton label="Test chat service" onPress={() => void checkChat()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Test chat service" onPress={() => void checkChat()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="Chat result" value={probeValue(chatProbe)} />
         {chatProbe?.detail && chatProbe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={chatProbe.detail} />
           : null}
         <SettingValueRow label={SERVICE_SLOT_COPY.video.label} value={DEFAULT_SERVICES.videoAudience} />
-        <SettingButton label="Test video endpoint" onPress={() => void checkVideo()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Test video endpoint" onPress={() => void checkVideo()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="Video result" value={probeValue(videoProbe)} />
         {videoProbe?.detail && videoProbe.state !== 'checking'
           ? <SettingValueRow label="Detail" value={videoProbe.detail} />
           : null}
         <SettingValueRow label={SERVICE_SLOT_COPY.labeler.label} value={DEFAULT_SERVICES.labelerAudience} />
-        <SettingButton label="Test labeler" onPress={() => void checkLabeler()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Test labeler" onPress={() => void checkLabeler()} busy={busy} />
+        </SettingActions>
         <SettingValueRow label="Labeler result" value={labelerProbeText(labelerProbe)} />
         <SettingNote>
           The labeler check reads the DID document, then makes one public label
@@ -553,11 +568,13 @@ export function ServicesScreen() {
         title="Configuration record"
         detail="Export the three changeable public hosts, the grant-bound service facts and this session's non-secret metadata. You can paste a Balla export back here to restore only the changeable hosts and the places switch. The record contains no token, password or provider message text."
       >
-        <SettingButton
-          label={servicesExportAction()}
-          onPress={() => void exportConfiguration()}
-          busy={exporting}
-        />
+        <SettingActions>
+          <SettingButton
+            label={servicesExportAction()}
+            onPress={() => void exportConfiguration()}
+            busy={exporting}
+          />
+        </SettingActions>
         {exportMessage ? <SettingValueRow label="Export" value={exportMessage} /> : null}
         <TextInput
           value={importText}
@@ -576,12 +593,14 @@ export function ServicesScreen() {
             webInputReset,
           ]}
         />
-        <SettingButton
-          label="Preview configuration"
-          onPress={() => void previewConfiguration()}
-          busy={importing}
-          disabled={!importText.trim()}
-        />
+        <SettingActions>
+          <SettingButton
+            label="Preview configuration"
+            onPress={() => void previewConfiguration()}
+            busy={importing}
+            disabled={!importText.trim()}
+          />
+        </SettingActions>
         {importPreview ? (
           importPreview.changes.length ? (
             importPreview.changes.map((change) => (
@@ -595,12 +614,14 @@ export function ServicesScreen() {
             <SettingValueRow label="Preview" value="No changes from this record." />
           )
         ) : null}
-        <SettingButton
-          label="Apply previewed configuration"
-          onPress={() => void importConfiguration()}
-          busy={importing}
-          disabled={!importPreview || importText !== importPreviewSource}
-        />
+        <SettingActions>
+          <SettingButton
+            label="Apply previewed configuration"
+            onPress={() => void importConfiguration()}
+            busy={importing}
+            disabled={!importPreview || importText !== importPreviewSource}
+          />
+        </SettingActions>
         {importMessage ? <SettingValueRow label="Import" value={importMessage} /> : null}
         <SettingNote>
           Preview reads only the resolver, did:plc directory, places host and
@@ -643,6 +664,7 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: 8,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
