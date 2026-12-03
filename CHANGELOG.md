@@ -3,6 +3,18 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.2.0
+
+- **Start a group from Balla.** Groups → Start a group asks for a group host, checks it, and takes an invite code if the host needs one. Then you give the group a name, an address under the host's domain and a join policy. You become its first admin.
+- **Report to a group's moderators.** Wall posts and members have a Report action that goes to the group's own moderators, not to Bluesky. Under About, Your reports and appeals shows what you sent and what moderators did, and you can appeal a decision.
+- **Find groups.** A profile of an account that declares itself a group (`org.atgrp.declaration`) shows an Open group card. Groups → Find groups you follow checks up to 200 accounts you follow.
+- **No more failed inbox request.** Groups opens your invites inbox first and creates it only if it's missing.
+- **Renew permissions.** Session security now has a button that asks your server again for everything Balla uses, shown whenever something is missing.
+- **Feed videos** pause when another screen is in front, and start muted, so browsers no longer refuse to autoplay them.
+- **Sheets** such as the feed switcher stop at 640px wide on desktop instead of stretching across the window.
+- **Reaction note** no longer says AT Protocol has no private data.
+- **Scope:** five `rpc:` permissions added for founding groups and moderation (`org.atgrp.internal.redeemInviteCode`, `createGroup`, `org.atgrp.mod.submitReport`, `submitAppeal`, `querySelfHistory`), all `aud=*`; 129 tokens. Accounts that use Groups approve once more; Renew permissions does it.
+
 ## 1.1.1
 
 - **Preferences load on servers with a different default AppView.** A server handles preferences itself, but it checks your grant against its own default AppView. Balla's permission named Eurosky's AppView, so a server set up differently refused it with 403. Balla now asks for `app.bsky.actor.getPreferences` and `putPreferences` for any AppView (`aud=*`), as it already does for uploads.
