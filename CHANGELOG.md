@@ -3,6 +3,15 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.0.2
+
+- **Switching on Groups no longer signs you out.** Granting the Groups permissions asks your server again for the same account. The OAuth client revokes the old session just before storing the new one, and Balla took that for a sign-out elsewhere: it forgot the account, discarded the new grant and showed the sign-in page with a generic error. A replaced session now keeps the account; Balla's own sign-outs are unchanged.
+- **A post's meta line is spaced properly on the web.** It read “now 🌐· @handle”; the globe now has space on both sides.
+- **The feed composer's spacing is even.** The divider no longer touches the “What's on your mind?” field, and the card is no longer bottom-heavy.
+- **Settings leaves a gap below the profile card,** the same as between the other sections.
+- No new scope, dependency, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical.
+- Full gate: deterministic tests, typecheck, Expo deps, audit and site build. The Groups request was checked against eurosky.social, which accepted every Groups scope; the sign-out came from Balla's handling of the replaced session, not the server. The visual fixes were checked on a mock-data web export in Chromium in dark mode; Safari was not run.
+
 ## 1.0.1
 
 - **No more white bars on the web in dark mode.** In iOS Safari the page behind the app showed white above the header and below the tab bar, under the status bar and the toolbar. The page and the browser's theme colour now take the header and tab bar's colour, in every theme, and follow it when the theme changes.
