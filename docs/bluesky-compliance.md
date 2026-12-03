@@ -60,7 +60,7 @@ to close the rest.
 | Settings | Settings shell with account, privacy/security, session, moderation, notifications, content filters, appearance, accessibility, language, feed/thread, help, legal, about and sign-out routes. Birthday, automation and logged-out visibility use real profile/personal-details writes; session facts are read from non-secret OAuth metadata. Verification badges, default post interaction settings and interests edit real account preferences; blocked/muted accounts are managed from a dedicated screen. Activity privacy writes the published `app.bsky.notification.declaration` record. Account, privacy/security and lifecycle link-outs read the signed-in session's `resourceServer`: only a `bsky.social` session opens the canonical `bsky.app` panel, and every other provider gets a fixed message with no inferred address rather than a wrong link | Partial #97: no new URL, request, setting or grant change, and other providers still need their own control panel. Email, password, 2FA, app passwords, account lifecycle and push delivery remain provider-owned or ungranted, and are never faked |
 | Support/legal | In-app Help, privacy, terms, community guidelines, copyright, contact and about pages; matching public site pages | Monitored public contact is the GitHub issue tracker and private advisory form |
 | Native app icon | Light/Dark icon choices in Settings, written through the OS with the current icon read back on focus; generated assets and an Expo config plugin bake the Dark variant, and Android confirms the restart | The Bluesky+ "core" icon set is an internal experiment and is excluded. A new icon only appears in a rebuilt native binary; the web screen explains this instead of throwing like the official client |
-| Web | Expo web client at `/app`; popup OAuth returns to the same URL | Browser sessions use IndexedDB; the same client metadata covers native and web redirects |
+| Web | Expo web client at `/app`; same-tab OAuth returns to the same URL | Browser sessions use IndexedDB; the same client metadata covers native and web redirects |
 
 ## The hard requirements
 
@@ -285,8 +285,8 @@ Balla and is never logged. Device push delivery remains blocked (#36).
 2. ~~Multi-account support.~~ Done: separate OAuth sessions keyed by DID, labelled switch/add/remove flows, an account-keyed UI remount and honest handling of revoked grants. Account drafts are done through the official `app.bsky.draft.*` AppView RPCs; scheduling remains out of scope as it has no published client API.
 3. ~~Rich media (video, GIF, captions, aspect ratios).~~ Done: video-service upload, published video views, GIF presentation, WebVTT captions and real aspect ratios.
 4. ~~Web client with the web OAuth callback, or removal of the web redirect.~~
-   Done: the Expo app is exported at `/app` and signs in with popup OAuth back
-   to that URL.
+   Done: the Expo app is exported at `/app` and signs in with same-tab OAuth
+   back to that URL.
 5. Account migration/export guidance and deeper PDS portability.
 6. Independent labeler/reporting integrations.
 
@@ -311,7 +311,7 @@ Balla and is never logged. Device push delivery remains blocked (#36).
   wildcards, no broad chat permission set and only the JPEG blob scope needed for
   profile and post images.
 - No analytics, ad or tracking SDK is present.
-- The web client at `https://balla.croft.click/app` completes a popup login and
+- The web client at `https://balla.croft.click/app` completes a same-tab login and
   restores the session after a reload.
 
 ## Deployment notes
@@ -324,7 +324,7 @@ The Vercel project is live at `https://balla.croft.click`, built from `site/`
 by `scripts/build-site.mjs`. It serves the landing page, `/privacy`, the Expo
 web client at `/app` and the OAuth metadata. The native app uses the
 custom-scheme callback; the web app uses `https://balla.croft.click/app` as a
-popup redirect. `/oauth-callback` permanently redirects to `/app`.
+same-tab redirect. `/oauth-callback` permanently redirects to `/app`.
 
 `client_id` must not be changed without updating the app’s bundled metadata and
 the deployed file together. Vercel serves the JSON with HTTP 200 and a JSON

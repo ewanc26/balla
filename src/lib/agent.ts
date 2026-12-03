@@ -51,10 +51,10 @@ const PERSON_ATGROUP_SCOPE = joinScopes(BASE_SCOPE, ATGROUP_PERSON_SCOPES);
 type WebOAuthClient = {
   handleCallback?: () => Promise<OAuthSession | null>;
 };
-type WebSignIn = (
+type WebSignInRedirect = (
   input: string,
   options: { redirect_uri: string; scope?: string },
-) => Promise<OAuthSession>;
+) => Promise<never>;
 
 function isPopupHandoff(err: unknown): boolean {
   return (
@@ -79,9 +79,16 @@ async function handleWebCallback(): Promise<OAuthSession | null> {
   }
 }
 
+/**
+ * Web sign-in leaves for the server's approval page in this tab and comes
+ * back to /app, where restore() finishes it. The Expo web client's own
+ * signIn() uses a popup instead, whose tab gives the opener half a second to
+ * acknowledge and otherwise signs the new session out; iOS Safari pauses the
+ * opener, so every phone sign-in, and every Groups grant, was lost.
+ */
 async function signInOnWeb(input: string, scope: string): Promise<OAuthSession> {
-  const webSignIn = oauthClient.signIn as unknown as WebSignIn;
-  return webSignIn.call(oauthClient, input, { redirect_uri: WEB_REDIRECT_URI, scope });
+  const redirect = (oauthClient as unknown as { signInRedirect: WebSignInRedirect }).signInRedirect;
+  return redirect.call(oauthClient, input, { redirect_uri: WEB_REDIRECT_URI, scope });
 }
 
 function signInWithScope(input: string, scope: string): Promise<OAuthSession> {
@@ -274,7 +281,7 @@ export async function login(input: string): Promise<void> {
 export async function restore(): Promise<boolean> {
   await AsyncStorage.removeItem(LEGACY_SESSION_KEY).catch(() => {});
 
-  // On the web the OAuth popup lands on /app; whichever window owns the
+  // On the web the server's approval page returns to /app in this tab; the
   // callback exchanges the code and the new session is attached here.
   if (Platform.OS === 'web') {
     try {
