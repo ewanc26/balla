@@ -201,6 +201,8 @@ const styles = StyleSheet.create({
     left: 0,
   },
   sheet: {
+    width: '100%',
+    maxWidth: 640,
     alignSelf: 'center',
     borderTopLeftRadius: 14,
     borderTopRightRadius: 14,
