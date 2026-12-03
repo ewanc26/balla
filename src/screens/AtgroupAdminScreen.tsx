@@ -291,6 +291,7 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
                     <AtgroupButton
                       label={isAdmin ? 'Remove admin' : 'Make admin'}
                       kind="secondary"
+                      stretch
                       onPress={() => {
                         setMenuFor(null);
                         run(
@@ -311,6 +312,7 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
                     <AtgroupButton
                       label="Remove from group"
                       kind="danger"
+                      stretch
                       onPress={() => {
                         setMenuFor(null);
                         run(`eject:${m.did}`, () => ejectMember(gs, m.did as Did), 'That member could not be removed.', 'Removed.');

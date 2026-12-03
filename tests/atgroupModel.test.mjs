@@ -176,3 +176,14 @@ test('the Settings row and every Groups screen are gated on spaces support', () 
   }
   assert.match(read('../src/lib/atgroups.ts'), /com\.atproto\.space\.listSpaces\?limit=1/);
 });
+
+test('Groups controls adapt to the window: label-sized on wide windows, centred dialogs', () => {
+  assert.match(read('../src/lib/layout.ts'), /export const WIDE_CONTROLS_MIN_WIDTH = 600;/);
+  const parts = read('../src/components/AtgroupParts.tsx');
+  assert.match(parts, /useWindowDimensions\(\)\.width >= WIDE_CONTROLS_MIN_WIDTH/);
+  assert.match(parts, /wide && !stretch && kind !== 'link' && styles\.buttonWide/);
+  assert.match(parts, /wide && styles\.dialog/);
+  // Tabs and list rows keep full width at every size.
+  assert.match(read('../src/screens/AtgroupScreen.tsx'), /kind=\{tab === t \? 'primary' : 'secondary'\}\n\s+stretch/);
+  assert.match(read('../src/screens/AtgroupsScreen.tsx'), /label=\{g\.name\}\n\s+kind="secondary"\n\s+stretch/);
+});

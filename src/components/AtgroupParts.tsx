@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { WIDE_CONTROLS_MIN_WIDTH } from '../lib/layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   dialogAccessibilityProps,
@@ -13,6 +14,22 @@ import { MIN_TOUCH_TARGET } from '../lib/accessibilityModel';
 import { CARD_RADIUS, cardShadow, usePalette, webInputReset } from '../theme';
 import type { WallPost } from '../lib/atgroupModel';
 import { useSpacesSupport } from '../lib/atgroups';
+
+/** Whether the window is wide enough for side-by-side, label-sized buttons. */
+export function useWideControls(): boolean {
+  return useWindowDimensions().width >= WIDE_CONTROLS_MIN_WIDTH;
+}
+
+/**
+ * Buttons for one choice: stacked full width on a phone, side by side and
+ * sized to their labels on a wider window.
+ */
+export function AtgroupActions({ children }: { children: React.ReactNode }) {
+  const wide = useWideControls();
+  return (
+    <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } : { gap: 8 }}>{children}</View>
+  );
+}
 
 export function AtgroupCard({ children }: { children: React.ReactNode }) {
   const p = usePalette();
@@ -40,15 +57,19 @@ export function AtgroupButton({
   busy = false,
   disabled = false,
   accessibilityLabel,
+  stretch = false,
 }: {
   label: string;
   accessibilityLabel?: string;
+  /** Keep full width at every size: tabs and list rows. */
+  stretch?: boolean;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger' | 'link';
   busy?: boolean;
   disabled?: boolean;
 }) {
   const p = usePalette();
+  const wide = useWideControls();
   const bg =
     kind === 'primary' ? p.accent : kind === 'danger' ? p.danger : kind === 'link' ? 'transparent' : p.accentSoft;
   const fg = kind === 'secondary' || kind === 'link' ? p.accent : p.onAccent;
@@ -61,6 +82,7 @@ export function AtgroupButton({
       accessibilityState={{ disabled: disabled || busy, busy }}
       style={({ pressed }) => [
         styles.button,
+        wide && !stretch && kind !== 'link' && styles.buttonWide,
         kind === 'link' && styles.link,
         { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
       ]}
@@ -128,12 +150,13 @@ export function AtgroupSheet({
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
+  const wide = useWideControls();
   const containerRef = useRef<any>(null);
   const closeRef = useRef<any>(null);
   useDialogFocus({ visible, onClose, containerRef, initialFocusRef: closeRef });
   return (
     <Modal visible={visible} transparent animationType={dialogAnimation(reducedMotion)} onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, wide && { justifyContent: 'center', padding: 24 }]}>
         <Pressable
           onPress={onClose}
           accessibilityElementsHidden
@@ -144,7 +167,11 @@ export function AtgroupSheet({
           ref={containerRef}
           {...dialogAccessibilityProps(title)}
           accessibilityViewIsModal
-          style={[styles.sheet, { backgroundColor: p.card, paddingBottom: Math.max(insets.bottom, 14) }]}
+          style={[
+            styles.sheet,
+            wide && styles.dialog,
+            { backgroundColor: p.card, paddingBottom: wide ? 16 : Math.max(insets.bottom, 14) },
+          ]}
         >
           <Text style={{ color: p.text, fontSize: 17, fontWeight: '700', marginBottom: 12 }}>{title}</Text>
           <View style={{ gap: 8 }}>{children}</View>
@@ -174,6 +201,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // A quiet link: same touch target, no fill, sized to its text.
+  buttonWide: { alignSelf: 'flex-start', minWidth: 140, paddingHorizontal: 20 },
   link: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   overlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
@@ -183,6 +211,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: CARD_RADIUS * 2,
     borderTopRightRadius: CARD_RADIUS * 2,
   },
+  dialog: { maxWidth: 400, borderRadius: CARD_RADIUS * 2 },
   input: {
     minHeight: MIN_TOUCH_TARGET,
     borderWidth: 1,

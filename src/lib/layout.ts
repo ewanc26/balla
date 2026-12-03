@@ -6,6 +6,12 @@ export const RIGHT_RAIL_MIN_WIDTH = 1300;
 /** The reading column is capped at every width, not just beside the rails. */
 export const READING_COLUMN_MAX_WIDTH = 680;
 
+/**
+ * From this window width (a tablet, or a desktop window) Groups buttons size
+ * to their label and sit side by side, and sheets become centred dialogs.
+ */
+export const WIDE_CONTROLS_MIN_WIDTH = 600;
+
 /** Header search needs room for the pill as well as the centred rails. */
 export const HEADER_SEARCH_MIN_WIDTH = 1200;
 
