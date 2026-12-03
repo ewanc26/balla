@@ -3,6 +3,12 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.4.1
+
+- **Group roles.** A member's ⋯ menu in Manage group lists every role the group defines, ticked when they hold it, instead of only Make admin / Remove admin. Roles you may not assign are greyed out; Save roles turns on only for a real change you're allowed to make, and a member always keeps at least one role.
+- **Videos stop behind other screens.** Opening the composer, Settings or anything else over the feed now pauses its videos even while they're still loading, and a video that starts late while another screen is in front is paused at once.
+- No scope, dependency or metadata change.
+
 ## 1.4.0
 
 - **Group reports, for moderators.** Manage group has a Reports card once you're signed in as the group. It lists open and resolved reports from members; each shows the reported post's text when the group can read it, the full history of reports (with their reasons), appeals and decisions, and lets you mark it resolved or reopen it with a note. A reported account can be removed from the group from the same sheet.

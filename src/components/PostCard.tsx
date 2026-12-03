@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -12,6 +12,7 @@ import { openExternalUrl } from '../lib/openLink';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { useEventListener } from 'expo';
 import { agent } from '../lib/agent';
 import { describeFailure, withOptimisticRollback } from '../lib/reliability';
 import { formatDate, timeAgo } from '../lib/time';
@@ -1064,19 +1065,25 @@ function VideoEmbed({ video }: { video: VideoViewData }) {
   // official client stores it inverted as `disableAutoplay` and starts media
   // only when it is off; GIFs still loop muted once playing.
   useEffect(() => {
-    if (!focused) {
-      if (player.playing) player.pause();
-      return;
-    }
-    if (preferences.disableAutoplay) {
-      if (player.playing) player.pause();
+    // Pause unconditionally: a video still loading reports `playing` false,
+    // then starts once its stream is ready, behind whatever screen is in front.
+    if (!focused || preferences.disableAutoplay) {
+      player.pause();
       return;
     }
     void player.play();
     return () => {
-      if (player.playing) player.pause();
+      player.pause();
     };
   }, [player, preferences.disableAutoplay, focused]);
+
+  // Anything that starts playback while another screen is in front (a late
+  // autoplay, a resumed stream) is stopped at once.
+  const focusedRef = useRef(focused);
+  focusedRef.current = focused;
+  useEventListener(player, 'playingChange', ({ isPlaying }) => {
+    if (isPlaying && !focusedRef.current) player.pause();
+  });
 
   const ratio = video.aspectRatio
     ? Math.max(0.75, Math.min(1.91, video.aspectRatio.width / video.aspectRatio.height))

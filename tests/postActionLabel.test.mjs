@@ -25,7 +25,9 @@ test('the action row offers quoting unless the author disabled it', async () => 
 test('feed videos pause when their screen is not in front', async () => {
   const card = await readFile(new URL('../src/components/PostCard.tsx', import.meta.url), 'utf8');
   assert.match(card, /const focused = useIsFocused\(\)/);
-  assert.match(card, /if \(!focused\) \{\n\s+if \(player\.playing\) player\.pause\(\);/);
+  assert.match(card, /if \(!focused \|\| preferences\.disableAutoplay\) \{\n\s+player\.pause\(\);/);
+  assert.match(card, /useEventListener\(player, 'playingChange'/);
+  assert.match(card, /if \(isPlaying && !focusedRef\.current\) player\.pause\(\);/);
   assert.match(card, /\[player, preferences\.disableAutoplay, focused\]/);
 });
 
