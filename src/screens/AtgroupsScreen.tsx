@@ -182,6 +182,7 @@ function AtgroupsScreenBody({ navigation }: { navigation: any }) {
                 <AtgroupButton
                   label={g.name}
                   kind="secondary"
+                  stretch
                   onPress={() => navigation.navigate('Atgroup', { did: g.did })}
                 />
               </View>

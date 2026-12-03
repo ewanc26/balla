@@ -20,6 +20,7 @@ import {
 import { atgroupFailureCopy, joinPolicyCopy, orderWall, type WallPost } from '../lib/atgroupModel';
 import { POST_TEXT_MAX_GRAPHEMES, measurePostText } from '../lib/postTextLimit';
 import {
+  AtgroupActions,
   AtgroupButton,
   AtgroupCard,
   AtgroupHeading,
@@ -220,14 +221,14 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
         ) : null}
         <View style={{ marginTop: 12, gap: 8 }}>
           {isMember ? (
-            <>
+            <AtgroupActions>
               <AtgroupButton
                 label="Manage group"
                 kind="secondary"
                 onPress={() => navigation.navigate('AtgroupAdmin', { did: group, roles: myRoles })}
               />
               <AtgroupButton label="Leave group" kind="danger" busy={busy === 'leave'} onPress={onLeave} />
-            </>
+            </AtgroupActions>
           ) : pending ? (
             <AtgroupButton label="Withdraw request" kind="secondary" busy={busy === 'cancel'} onPress={onCancel} />
           ) : profile && profile.joinPolicy !== 'invite' || route.params.invited ? (
@@ -289,6 +290,7 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
               <AtgroupButton
                 label={t === 'wall' ? 'Wall' : t === 'members' ? 'Members' : 'About'}
                 kind={tab === t ? 'primary' : 'secondary'}
+                stretch
                 onPress={() => setTab(t)}
               />
             </View>
