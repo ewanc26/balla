@@ -1,6 +1,8 @@
 import React, { useLayoutEffect } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useSessionSummary } from '../lib/sessionInfo';
+import { BASE_SCOPE } from '../lib/agent';
+import { missingScopes } from '../lib/accountSettingsModel';
 import { formatDateTime } from '../lib/time';
 import {
   SettingLinkRow,
@@ -22,6 +24,7 @@ export function SessionSecurityScreen({ navigation }: { navigation: any }) {
   const scopes = summary
     ? `${summary.scopeCount} granted ${summary.scopeCount === 1 ? 'scope' : 'scopes'}`
     : 'Not available';
+  const missing = summary ? missingScopes(BASE_SCOPE, summary.scope) : [];
 
   return (
     <ScrollView
@@ -46,6 +49,12 @@ export function SessionSecurityScreen({ navigation }: { navigation: any }) {
         <SettingValueRow label="Resource server (PDS)" value={summary?.resourceServer || 'Not available'} />
         <SettingValueRow label="Access token expires" value={formatDateTime(summary?.expiresAt)} />
         <SettingValueRow label="OAuth grant" value={scopes} />
+        {missing.length ? (
+          <SettingValueRow
+            label={`Asked for, not granted (${missing.length})`}
+            value={missing.join('\n')}
+          />
+        ) : null}
       </SettingSection>
 
       <SettingSection title="How Balla signs in">

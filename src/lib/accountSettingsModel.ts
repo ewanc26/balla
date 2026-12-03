@@ -22,6 +22,8 @@ export type SessionSummary = {
   resourceServer: string;
   expiresAt: string;
   scopeCount: number;
+  /** The granted scope string, permission names only; never a token. */
+  scope: string;
 };
 
 function text(value: unknown, fallback = ''): string {
@@ -43,7 +45,27 @@ export function readSessionSummary(info: unknown): SessionSummary | null {
     resourceServer: text(value.aud, 'Not available'),
     expiresAt: date,
     scopeCount: scope ? scope.split(/\s+/).filter(Boolean).length : 0,
+    scope,
   };
+}
+
+/** One permission with its parameters sorted, so a reordered grant still matches. */
+function canonicalScope(token: string): string {
+  const [resource, query = ''] = token.split('?');
+  return query ? `${resource}?${query.split('&').sort().join('&')}` : resource;
+}
+
+/**
+ * Permissions Balla asked for that the grant does not hold. A server may
+ * grant less than it was asked for; each missing one makes the calls that
+ * need it fail, so Session security names them instead of leaving a count.
+ */
+export function missingScopes(requested: string, granted: string): string[] {
+  const held = new Set(granted.split(/\s+/).filter(Boolean).map(canonicalScope));
+  return requested
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((token) => !held.has(canonicalScope(token)));
 }
 
 /** The AppView attaches source DIDs to labels; self labels come from the account. */
