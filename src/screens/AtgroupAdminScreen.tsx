@@ -31,13 +31,14 @@ import {
   AtgroupHeading,
   AtgroupInput,
   AtgroupNote,
+  AtgroupGate,
 } from '../components/AtgroupParts';
 import { usePalette } from '../theme';
 
 type Did = `did:${string}:${string}`;
 type Request = { member: string; message: string | null; createdAt: string };
 
-export function AtgroupAdminScreen({ route, navigation }: { route: any; navigation: any }) {
+function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation: any }) {
   const p = usePalette();
   const group = route.params.did as Did;
   const [gs, setGs] = useState<GroupSession | null>(null);
@@ -393,5 +394,13 @@ export function AtgroupAdminScreen({ route, navigation }: { route: any; navigati
         </View>
       </AtgroupCard>
     </ScrollView>
+  );
+}
+
+export function AtgroupAdminScreen(props: { route: any; navigation: any }) {
+  return (
+    <AtgroupGate>
+      <AtgroupAdminScreenBody {...props} />
+    </AtgroupGate>
   );
 }

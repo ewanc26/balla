@@ -13,6 +13,7 @@ import {
   joinScopes,
   memberActions,
   orderWall,
+  spacesSupportFrom,
   takenDownSubjects,
 } from '../src/lib/atgroupModel.ts';
 
@@ -141,4 +142,26 @@ test('groups never render through PostCard and admin is native-only', () => {
   assert.doesNotMatch(parts, /from '\.\/PostCard'/);
   assert.match(read('../src/lib/agent.ts'), /Platform\.OS === 'web'\) \{\n\s+throw new Error\('Signing in as a group needs the phone app/);
   assert.match(read('../src/screens/SettingsScreen.tsx'), /navigate\('Atgroups'\)/);
+});
+
+test('Groups show only where the PDS says it holds spaces', () => {
+  assert.equal(spacesSupportFrom({ state: 'value', value: { spacesAlpha: true } }, false), 'supported');
+  assert.equal(spacesSupportFrom({ state: 'value', value: { did: 'did:web:x' } }, false), 'unsupported');
+  assert.equal(spacesSupportFrom({ state: 'value', value: { spacesAlpha: 'yes' } }, false), 'unsupported');
+  assert.equal(spacesSupportFrom({ state: 'status', status: 404 }, false), 'unsupported');
+  assert.equal(spacesSupportFrom({ state: 'invalid' }, false), 'unsupported');
+  assert.equal(spacesSupportFrom({ state: 'timeout' }, false), 'unknown');
+  assert.equal(spacesSupportFrom({ state: 'unavailable' }, false), 'unknown');
+  // A grant already holding the Groups scopes could only come from such a server.
+  assert.equal(spacesSupportFrom({ state: 'timeout' }, true), 'supported');
+});
+
+test('the Settings row and every Groups screen are gated on spaces support', () => {
+  const settings = read('../src/screens/SettingsScreen.tsx');
+  assert.match(settings, /useSpacesSupport\(\) === 'supported'/);
+  assert.match(settings, /\{groupsSupported \? <Row/);
+  for (const screen of ['AtgroupsScreen', 'AtgroupScreen', 'AtgroupAdminScreen']) {
+    assert.match(read(`../src/screens/${screen}.tsx`), /<AtgroupGate>/, screen);
+  }
+  assert.match(read('../src/lib/atgroups.ts'), /readBoundedPublic\(/);
 });

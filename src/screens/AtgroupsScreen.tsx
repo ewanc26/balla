@@ -15,6 +15,7 @@ import {
   AtgroupHeading,
   AtgroupInput,
   AtgroupNote,
+  AtgroupGate,
 } from '../components/AtgroupParts';
 import { usePalette } from '../theme';
 
@@ -29,7 +30,7 @@ async function nameOf(did: string): Promise<string> {
   }
 }
 
-export function AtgroupsScreen({ navigation }: { navigation: any }) {
+function AtgroupsScreenBody({ navigation }: { navigation: any }) {
   const p = usePalette();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [groups, setGroups] = useState<Row[]>([]);
@@ -194,5 +195,13 @@ export function AtgroupsScreen({ navigation }: { navigation: any }) {
         </AtgroupCard>
       )}
     </ScrollView>
+  );
+}
+
+export function AtgroupsScreen(props: { navigation: any }) {
+  return (
+    <AtgroupGate>
+      <AtgroupsScreenBody {...props} />
+    </AtgroupGate>
   );
 }

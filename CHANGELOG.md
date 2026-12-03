@@ -10,7 +10,7 @@ Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 - **Manage group.** On the phone app, a member can sign Balla in as the group. The group's host asks them to approve and keeps only what their roles allow. Balla then shows only the controls those roles cover: approve or decline join requests, invite by handle, make or remove admins, remove members, edit the name, description and website, and turn the wall on. The group session never appears in Accounts and can be given back at any time.
 - **Scopes.** The metadata grows from 112 to 124 tokens. Ordinary sign-in still asks only for the existing 112, so a server without spaces support never blocks login; the 12 group tokens are asked for only on Switch on Groups or Manage group. Documented in `docs/oauth-scopes.md`.
 - **Dependencies.** `@atproto/lex` and `@atproto/lex-space` at the spaces alpha (`0.0.0-spaces-alpha-20261124235736`), alongside the stable `@atproto/api` and OAuth client, plus `expo-crypto` so lex-space has a synchronous `crypto.getRandomValues` on Hermes (installed first, in `index.js`, only where missing; needs a new dev build). The spec's lexicons are vendored in `lexicons/` (MIT) and generated into `src/lexicons/`.
-- Spaces need the person's PDS to support them. Most PDSes, including Bluesky's, do not yet, and Balla says so when the server refuses.
+- **Groups appear only where they can work.** Balla asks the account's PDS (`describeServer`, with the shared deadline) whether it holds spaces, which the spaces alpha signals with `spacesAlpha: true`. Without it, the Groups row is hidden and a Groups link shows a short notice. Most PDSes, including Bluesky's, don't support spaces yet.
 
 ## 0.98.0
 

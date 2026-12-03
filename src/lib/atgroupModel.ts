@@ -266,3 +266,28 @@ export function atgroupFailureCopy(error: unknown, fallback: string): string {
       return fallback;
   }
 }
+
+export type SpacesSupport = 'supported' | 'unsupported' | 'unknown';
+
+/**
+ * Whether the person's PDS can hold spaces, from its describeServer answer.
+ * The spaces alpha says so with `spacesAlpha: true`; there is no stable flag
+ * yet. A grant that already holds the Groups scopes also counts, since only a
+ * spaces-capable server could have issued it. A server that answers without
+ * the flag, or with an error status, does not support spaces; one that cannot
+ * be reached or times out is unknown, and the caller keeps Groups hidden.
+ */
+export function spacesSupportFrom(
+  read:
+    | { state: 'value'; value: unknown }
+    | { state: 'status' | 'unavailable' | 'invalid' | 'timeout' },
+  holdsGroupScopes: boolean,
+): SpacesSupport {
+  if (holdsGroupScopes) return 'supported';
+  if (read.state === 'value') {
+    const flag = (read.value as { spacesAlpha?: unknown } | null)?.spacesAlpha;
+    return flag === true ? 'supported' : 'unsupported';
+  }
+  if (read.state === 'status' || read.state === 'invalid') return 'unsupported';
+  return 'unknown';
+}
