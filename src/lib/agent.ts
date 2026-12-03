@@ -11,6 +11,13 @@ import { CHAT_SERVICE_DID, CHAT_SERVICE_TYPE } from './chatModel';
 import { createNativeFirstHandleResolver } from './nativeHandleResolver';
 import { DEFAULT_SERVICES } from './servicesModel.ts';
 import {
+  ATGROUP_ADMIN_SCOPES,
+  ATGROUP_PERSON_SCOPES,
+  hasPersonScopes,
+  joinScopes,
+} from './atgroupModel.ts';
+import type { GroupSession } from './atgroupSpaces.ts';
+import {
   ACCOUNTS_KEY,
   handleFromInput,
   nextActiveDid,
@@ -29,13 +36,23 @@ const LEGACY_SESSION_KEY = 'balla.session.v1';
 const APPVIEW_PROXY = DEFAULT_SERVICES.appviewAudience;
 const WEB_REDIRECT_URI = 'https://balla.croft.click/app';
 
+// The metadata document declares every scope Balla may ever ask for, Groups
+// included, but an ordinary sign-in asks only for the rest: a PDS that cannot
+// do spaces must still let people sign in. Groups ask again, on opt-in.
+const ATGROUP_TOKENS = new Set<string>([...ATGROUP_PERSON_SCOPES, ...ATGROUP_ADMIN_SCOPES]);
+export const BASE_SCOPE = (clientMetadata as { scope: string }).scope
+  .split(/\s+/)
+  .filter((token) => token === 'atproto' || !ATGROUP_TOKENS.has(token))
+  .join(' ');
+const PERSON_ATGROUP_SCOPE = joinScopes(BASE_SCOPE, ATGROUP_PERSON_SCOPES);
+
 // The browser build exposes handleCallback(); the native entry does not.
 type WebOAuthClient = {
   handleCallback?: () => Promise<OAuthSession | null>;
 };
 type WebSignIn = (
   input: string,
-  options: { redirect_uri: string },
+  options: { redirect_uri: string; scope?: string },
 ) => Promise<OAuthSession>;
 
 function isPopupHandoff(err: unknown): boolean {
@@ -61,9 +78,15 @@ async function handleWebCallback(): Promise<OAuthSession | null> {
   }
 }
 
-async function signInOnWeb(input: string): Promise<OAuthSession> {
+async function signInOnWeb(input: string, scope: string): Promise<OAuthSession> {
   const webSignIn = oauthClient.signIn as unknown as WebSignIn;
-  return webSignIn.call(oauthClient, input, { redirect_uri: WEB_REDIRECT_URI });
+  return webSignIn.call(oauthClient, input, { redirect_uri: WEB_REDIRECT_URI, scope });
+}
+
+function signInWithScope(input: string, scope: string): Promise<OAuthSession> {
+  return Platform.OS === 'web'
+    ? signInOnWeb(input, scope)
+    : oauthClient.signIn(input, { scope });
 }
 
 export const DEFAULT_SERVICE = DEFAULT_SERVICES.handleResolver;
@@ -136,7 +159,28 @@ async function rememberAccount(did: string, input?: string): Promise<AccountEntr
   return next;
 }
 
+// A group host names, beside the tokens it answers with, the member who
+// approved the app (`member`, a field of its own the OAuth client drops). It
+// is read here as it passes, keyed by the group account the token is for.
+const groupApprovers = new Map<string, string>();
+const approverFetch: typeof globalThis.fetch = async (input, init) => {
+  const res = await globalThis.fetch(input, init);
+  try {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    if (url.pathname === '/oauth/token' && res.ok) {
+      const body = (await res.clone().json()) as { sub?: unknown; member?: unknown };
+      if (typeof body.sub === 'string' && typeof body.member === 'string') {
+        groupApprovers.set(body.sub, body.member);
+      }
+    }
+  } catch {
+    // Not a JSON token answer; nothing to note.
+  }
+  return res;
+};
+
 export const oauthClient = new ExpoOAuthClient({
+  fetch: approverFetch,
   // Resolve a handle from its own host first, then fall back to the XRPC
   // resolver. Non-Bluesky accounts no longer depend on Bluesky to sign in.
   handleResolver: createNativeFirstHandleResolver(DEFAULT_SERVICE),
@@ -215,8 +259,7 @@ export async function login(input: string): Promise<void> {
   // A stale app-password session is password-equivalent; do not leave it next
   // to the OAuth session.
   await AsyncStorage.removeItem(LEGACY_SESSION_KEY).catch(() => {});
-  const next =
-    Platform.OS === 'web' ? await signInOnWeb(input) : await oauthClient.signIn(input);
+  const next = await signInWithScope(input, BASE_SCOPE);
   await rememberAccount(next.did, input);
   await setActive(next);
 }
@@ -283,6 +326,9 @@ export async function switchAccount(did: string): Promise<boolean> {
 export async function removeAccount(did: string): Promise<void> {
   const entries = await getAccounts();
   if (!entries.some((entry) => entry.did === did)) return;
+  // Group sessions this person approved go with them: nothing they let in
+  // may outlive their account on this device.
+  await revokeGroupSessionsOf(did);
   removing.add(did);
   try {
     const current = session?.did === did ? session : null;
@@ -310,6 +356,8 @@ export async function logout(): Promise<void> {
 
   const dids = new Set<string>([...entries.map((entry) => entry.did)]);
   if (current) dids.add(current.did);
+  for (const did of dids) await revokeGroupSessionsOf(did);
+  await AsyncStorage.removeItem(GROUP_SESSIONS_KEY).catch(() => {});
   for (const did of dids) {
     removing.add(did);
     try {
@@ -321,4 +369,131 @@ export async function logout(): Promise<void> {
       removing.delete(did);
     }
   }
+}
+
+/** The active person's OAuth session, for the spaces client. Never the tokens. */
+export function getActiveSession(): OAuthSession | null {
+  return session;
+}
+
+/** Whether the active session already holds the Groups scopes. */
+export async function hasAtgroupScopes(): Promise<boolean> {
+  if (!session) return false;
+  try {
+    return hasPersonScopes((await session.getTokenInfo(false)).scope);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Ask the active account's server again, this time for the Groups scopes too.
+ * The new grant replaces the old one for the same DID; a different account
+ * signing in at the prompt is refused rather than silently switched to.
+ */
+export async function enableAtgroups(): Promise<void> {
+  const current = session;
+  if (!current) throw new Error('Sign in first.');
+  const next = await signInWithScope(current.did, PERSON_ATGROUP_SCOPE);
+  if (next.did !== current.did) {
+    await next.signOut().catch(() => {});
+    throw new Error('That sign-in was for a different account.');
+  }
+  await setActive(next);
+}
+
+// Group-account sessions for the admin tools. They live in the same OAuth
+// store (keyed by the group's DID) but never in the account registry, so a
+// group never shows in Settings → Accounts or becomes the active account.
+// Each is remembered under the person who approved it.
+const GROUP_SESSIONS_KEY = 'balla.atgroup.sessions.v1';
+type GroupSessionIndex = Record<string, { group: string; member: string | null }[]>;
+
+async function readGroupIndex(): Promise<GroupSessionIndex> {
+  try {
+    const parsed = JSON.parse((await AsyncStorage.getItem(GROUP_SESSIONS_KEY)) || '{}');
+    return parsed && typeof parsed === 'object' ? (parsed as GroupSessionIndex) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function writeGroupIndex(index: GroupSessionIndex) {
+  await AsyncStorage.setItem(GROUP_SESSIONS_KEY, JSON.stringify(index));
+}
+
+export type { GroupSession };
+
+/**
+ * Sign Balla in as a group. The group host sends the browser to its own
+ * approval page, where the member signs in as themselves; the host keeps only
+ * what their roles hold. Native only: on the web the shared /app callback
+ * would hand the group's session to the person sign-in path.
+ */
+export async function signInAsGroup(groupDid: string): Promise<GroupSession> {
+  if (Platform.OS === 'web') {
+    throw new Error('Signing in as a group needs the phone app for now.');
+  }
+  const person = session?.did;
+  if (!person) throw new Error('Sign in first.');
+  const next = await oauthClient.signIn(groupDid, {
+    scope: joinScopes(ATGROUP_ADMIN_SCOPES),
+  });
+  if (next.did !== groupDid) {
+    await next.signOut().catch(() => {});
+    throw new Error('The host signed in a different account.');
+  }
+  const member = groupApprovers.get(groupDid) ?? null;
+  const index = await readGroupIndex();
+  const own = (index[person] ?? []).filter((entry) => entry.group !== groupDid);
+  index[person] = [...own, { group: groupDid, member }];
+  await writeGroupIndex(index);
+  return { session: next, member };
+}
+
+/** A group session this person approved before, if the grant still holds. */
+export async function restoreGroupSession(groupDid: string): Promise<GroupSession | null> {
+  const person = session?.did;
+  if (!person || Platform.OS === 'web') return null;
+  const entry = (await readGroupIndex())[person]?.find((e) => e.group === groupDid);
+  if (!entry) return null;
+  try {
+    return { session: await oauthClient.restore(groupDid, false), member: entry.member };
+  } catch {
+    await forgetGroupSession(groupDid);
+    return null;
+  }
+}
+
+/** Give a group session back to its host and forget it here. */
+export async function signOutGroup(groupDid: string): Promise<void> {
+  removing.add(groupDid);
+  try {
+    await oauthClient.revoke(groupDid).catch(() => {});
+  } finally {
+    removing.delete(groupDid);
+  }
+  await forgetGroupSession(groupDid);
+}
+
+async function revokeGroupSessionsOf(person: string) {
+  const index = await readGroupIndex();
+  for (const { group } of index[person] ?? []) {
+    removing.add(group);
+    try {
+      await oauthClient.revoke(group).catch(() => {});
+    } finally {
+      removing.delete(group);
+    }
+  }
+  delete index[person];
+  await writeGroupIndex(index).catch(() => {});
+}
+
+async function forgetGroupSession(groupDid: string) {
+  const person = session?.did;
+  if (!person) return;
+  const index = await readGroupIndex();
+  index[person] = (index[person] ?? []).filter((e) => e.group !== groupDid);
+  await writeGroupIndex(index);
 }

@@ -81,6 +81,6 @@ test('version parity and unchanged OAuth metadata', () => {
   if (existsSync(plist)) {
     assert.match(readFileSync(plist, 'utf8'), /<string>0\.98\.0<\/string>/);
   }
-  assert.equal(metadata.scope.split(' ').filter(Boolean).length, 112);
+  assert.equal(metadata.scope.split(' ').filter(Boolean).length, 124);
   assert.deepEqual(pkg.overrides, { minimatch: '11.0.9', zod: '4.6.6' });
 });

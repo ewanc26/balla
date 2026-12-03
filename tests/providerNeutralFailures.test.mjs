@@ -99,7 +99,7 @@ test('the release documents the correction with no new scope', () => {
   assert.match(changelog, /scope count stays 112/);
   assert.match(features, /Failure messages name no provider/);
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 112);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
 });
 
 function escapeRegExp(value) {

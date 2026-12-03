@@ -183,5 +183,5 @@ test('v0.95.0 copy and version parity match the bounded public reads', () => {
   assert.match(read('../site/features.html'), /<dt>Public repository reads<\/dt>/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 112);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
 });

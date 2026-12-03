@@ -203,7 +203,7 @@ test('docs, release copy and OAuth facts match the details slice', () => {
   }
   assert.equal(
     createHash('sha256').update(metadataRaw).digest('hex'),
-    '62ed29fa0518cce5ba4fc6290459cde40e4e2b7bf81250216a8c2b48a671eb29',
+    '793334b64d9205c670b29d0f36455d31296a3ba80eb40c551478c65f9c0fb5dc',
   );
-  assert.equal(JSON.parse(metadataRaw).scope.split(/\s+/).filter(Boolean).length, 112);
+  assert.equal(JSON.parse(metadataRaw).scope.split(/\s+/).filter(Boolean).length, 124);
 });
