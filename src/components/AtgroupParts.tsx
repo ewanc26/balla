@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { WIDE_CONTROLS_MIN_WIDTH } from '../lib/layout';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   dialogAccessibilityProps,
@@ -14,11 +14,6 @@ import { MIN_TOUCH_TARGET } from '../lib/accessibilityModel';
 import { CARD_RADIUS, cardShadow, usePalette, webInputReset } from '../theme';
 import type { WallPost } from '../lib/atgroupModel';
 import { useSpacesSupport } from '../lib/atgroups';
-
-/** Whether the window is wide enough for side-by-side, label-sized buttons. */
-export function useWideControls(): boolean {
-  return useWindowDimensions().width >= WIDE_CONTROLS_MIN_WIDTH;
-}
 
 /**
  * Buttons for one choice: stacked full width on a phone, side by side and
@@ -82,7 +77,7 @@ export function AtgroupButton({
       accessibilityState={{ disabled: disabled || busy, busy }}
       style={({ pressed }) => [
         styles.button,
-        wide && !stretch && kind !== 'link' && styles.buttonWide,
+        wide && !stretch && kind !== 'link' && WIDE_BUTTON_STYLE,
         kind === 'link' && styles.link,
         { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
       ]}
@@ -201,7 +196,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // A quiet link: same touch target, no fill, sized to its text.
-  buttonWide: { alignSelf: 'flex-start', minWidth: 140, paddingHorizontal: 20 },
   link: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   overlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: {
