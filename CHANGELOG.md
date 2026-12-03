@@ -3,6 +3,11 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.3.1
+
+- **Messages.** The Inbox and Requests tabs have space below them, so the first conversation no longer touches the tab underline.
+- No scope, dependency or metadata change.
+
 ## 1.3.0
 
 - **Custom feeds load again.** Opening a custom feed through some servers, eurosky.social included, failed with a 403: the server also checks for permission to fetch the feed's skeleton, which Balla never asked for. Balla now asks for `app.bsky.feed.getFeedSkeleton` for the AppView alongside `getFeed`. Existing sessions need one **Renew permissions** (Settings → Session security) or a fresh sign-in.

@@ -302,7 +302,7 @@ export function ChatScreen() {
             </Pressable>
           </WrapRow>
 
-          <View style={{ flexDirection: 'row', marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', marginTop: 8, marginBottom: 10 }}>
             <Pressable
               onPress={() => setTab('messages')}
               accessibilityRole="button"
