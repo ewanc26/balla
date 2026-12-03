@@ -3,6 +3,13 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.0.4
+
+- **Session security names any missing permissions.** A server can grant fewer permissions than Balla asks for, and every call that needs a missing one then fails as if the session had expired. Settings → Session security now lists each permission Balla asked for but the grant does not hold, not just the count.
+- **A failed feed shows its error code.** Under “Your session needs renewing” and similar messages, the feed now shows the structured error code and HTTP status, for example `ScopeMissingError · HTTP 403`. Only a plain code is shown, never the server's own wording.
+- No new scope, dependency, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical.
+- Full gate: deterministic tests, typecheck, Expo deps, audit and site build.
+
 ## 1.0.3
 
 - **Signing in on an iPhone works on the web.** Browser sign-in used a popup tab, which gives the Balla tab half a second to acknowledge the new session and signs it out otherwise. iOS Safari pauses the tab you left, so the session was signed out and you landed back on the sign-in page, for ordinary sign-in and for switching on Groups alike. Web sign-in now goes to your server's approval page in the same tab and comes back to Balla. Desktop browsers no longer open a popup either.
