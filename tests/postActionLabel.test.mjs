@@ -42,3 +42,9 @@ test('Session security offers to renew permissions only when some are missing', 
   assert.match(agent, /\(await hasAtgroupScopes\(\)\) \? PERSON_ATGROUP_SCOPE : BASE_SCOPE/);
   assert.match(agent, /That sign-in was for a different account\./);
 });
+
+test('wide windows keep the app bar and left rail on pushed screens', async () => {
+  const app = await readFile(new URL('../App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /const showChrome = onTab \|\| showLeft;/);
+  assert.match(app, /\{onTab && showRight \? \(/);
+});
