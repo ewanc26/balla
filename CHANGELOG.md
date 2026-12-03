@@ -3,6 +3,13 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.0.1
+
+- **No more white bars on the web in dark mode.** In iOS Safari the page behind the app showed white above the header and below the tab bar, under the status bar and the toolbar. The page and the browser's theme colour now take the header and tab bar's colour, in every theme, and follow it when the theme changes.
+- **The 1.0.0 notes were out of date on one point.** They said `npm audit` and `expo install --check` failed; the dependency update before that release fixed both.
+- No new scope, dependency, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical.
+- Full gate: deterministic tests, typecheck, Expo deps, audit and site build. The page and theme colours were read from a mock-data web export in Chromium at a phone size, in light and dark; Safari itself was not run.
+
 ## 1.0.0
 
 - **Atmosphere groups (beta).** Settings → Groups opens groups built on the Atmosphere Groups spec (`org.atgrp.*`). A group is an account of its own on a group host, so its name, members and roles carry across apps. You can open a group by handle, read its public profile and join policy, see invites (Balla makes your inbox space), join, ask to join with a message, withdraw a request, accept an invite and leave. Members see the roster (with who has not confirmed yet), the rules and the group's wall.
