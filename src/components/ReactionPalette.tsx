@@ -25,8 +25,8 @@ export function ReactionPalette({
         Reactions
       </Text>
       <Text style={{ color: p.secondary, fontSize: font(12), marginBottom: 12 }}>
-        Reaction records are public records in your repository, the same as likes.
-        AT Protocol has no private data yet.
+        Reactions are public records in your repository, the same as likes:
+        anyone can see them.
       </Text>
       <View style={styles.row}>
         {REACTION_PALETTE.map((item) => (
