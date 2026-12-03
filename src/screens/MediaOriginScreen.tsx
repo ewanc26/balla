@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  SettingActions,
   SettingButton,
   SettingChoice,
   SettingLinkRow,
@@ -100,11 +101,13 @@ export function MediaOriginScreen() {
           label="Used / limit"
           value={`${formatBytes(info.bytes)} of ${formatBytes(MAX_BLOB_CACHE_BYTES)} (${info.entries} images)`}
         />
-        <SettingButton
-          label="Clear image cache"
-          onPress={() => clearBlobCache()}
-          disabled={info.entries === 0}
-        />
+        <SettingActions>
+          <SettingButton
+            label="Clear image cache"
+            onPress={() => clearBlobCache()}
+            disabled={info.entries === 0}
+          />
+        </SettingActions>
       </SettingSection>
 
       <SettingSection
@@ -114,11 +117,13 @@ export function MediaOriginScreen() {
         <SettingValueRow label="Service DID" value={VIDEO_SERVICE_DID} />
         <SettingValueRow label="Endpoint" value={VIDEO_SERVICE_ENDPOINT} />
         <SettingValueRow label="Quota" value={videoQuotaText(videoQuota)} />
-        <SettingButton
-          label="Check video quota"
-          onPress={() => void checkVideoQuota()}
-          busy={videoQuota.state === 'checking'}
-        />
+        <SettingActions>
+          <SettingButton
+            label="Check video quota"
+            onPress={() => void checkVideoQuota()}
+            busy={videoQuota.state === 'checking'}
+          />
+        </SettingActions>
         <SettingLinkRow
           icon="book-outline"
           label="Video handling guide"

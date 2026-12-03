@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  SettingActions,
   SettingButton,
   SettingLinkRow,
   SettingNote,
@@ -71,7 +72,9 @@ export function ChatServiceScreen() {
       >
         <SettingValueRow label="Status" value={STATUS_LABELS[state]} />
         <SettingValueRow label="What this means" value={chatServiceCopy(state)} />
-        <SettingButton label="Check chat service" onPress={() => void check()} busy={busy} />
+        <SettingActions>
+          <SettingButton label="Check chat service" onPress={() => void check()} busy={busy} />
+        </SettingActions>
       </SettingSection>
 
       <SettingSection title="Service facts">

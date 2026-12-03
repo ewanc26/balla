@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
+  SettingActions,
   SettingButton,
   SettingLinkRow,
   SettingNote,
@@ -260,7 +261,9 @@ export function MigrationPreflightScreen({ navigation }: { navigation: any }) {
             />
           ))}
         </View>
-        <SettingButton label="Refresh list" onPress={() => void load(true)} busy={directoryState === 'loading'} />
+        <SettingActions>
+          <SettingButton label="Refresh list" onPress={() => void load(true)} busy={directoryState === 'loading'} />
+        </SettingActions>
 
         {chosen ? (
           <View>
