@@ -380,10 +380,10 @@ export function PostCard({
             name="globe-outline"
             size={12}
             color={p.secondary}
-            style={{ marginLeft: 4 }}
+            style={{ marginHorizontal: 4 }}
           />
           <Text style={{ color: p.secondary, fontSize: font(13) }} numberOfLines={1}>
-            {' · @'}
+            {'· @'}
             {author.handle}
           </Text>
         </View>
