@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { useNavigation } from '@react-navigation/native';
 import { getChatAgent } from '../lib/agent';
 import { chatErrorCopy } from '../lib/chatModel';
@@ -26,6 +27,7 @@ import { CARD_RADIUS, cardShadow, usePalette, webInputReset } from '../theme';
  */
 export function JoinGroupScreen() {
   const p = usePalette();
+  const wide = useWideControls();
   const navigation = useNavigation<any>();
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<any>(null);
@@ -109,6 +111,7 @@ export function JoinGroupScreen() {
           accessibilityLabel="Look up this invite code"
           style={({ pressed }) => [
             styles.primary,
+            wide && WIDE_BUTTON_STYLE,
             { backgroundColor: p.accent, opacity: pressed || busy || !code.trim() ? 0.5 : 1 },
           ]}
         >

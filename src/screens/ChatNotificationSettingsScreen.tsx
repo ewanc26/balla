@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { getChatAgent } from '../lib/agent';
 import { chatErrorCopy } from '../lib/chatModel';
@@ -189,6 +190,7 @@ function PreferenceCard({
   onSave: () => void;
 }) {
   const p = palette;
+  const wide = useWideControls();
   return (
     <View
       style={[
@@ -247,6 +249,7 @@ function PreferenceCard({
         accessibilityLabel={`Save ${title.toLowerCase()} notification preferences`}
         style={({ pressed }) => [
           styles.save,
+          wide && WIDE_BUTTON_STYLE,
           { backgroundColor: p.accent, opacity: pressed || busy ? 0.6 : 1 },
         ]}
       >

@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useWideControls, WIDE_BUTTON_STYLE } from '../lib/useWideControls';
 import { Ionicons } from '@expo/vector-icons';
 import { agent } from '../lib/agent';
 import { describeFailure } from '../lib/reliability';
@@ -35,6 +36,7 @@ import { touchTargetStyle } from '../lib/accessibilityModel';
  */
 export function EditPostScreen({ route, navigation }: { route: any; navigation: any }) {
   const p = usePalette();
+  const wide = useWideControls();
   const uri = route?.params?.uri;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -178,6 +180,7 @@ export function EditPostScreen({ route, navigation }: { route: any; navigation: 
             accessibilityLabel="Back to the post"
             style={({ pressed }) => [
               styles.secondaryButton,
+              wide && WIDE_BUTTON_STYLE,
               {
                 borderColor: p.divider,
                 opacity: pressed ? 0.65 : 1,
@@ -264,6 +267,7 @@ export function EditPostScreen({ route, navigation }: { route: any; navigation: 
             accessibilityLabel="Back to the post"
             style={({ pressed }) => [
               styles.secondaryButton,
+              wide && WIDE_BUTTON_STYLE,
               {
                 borderColor: p.divider,
                 opacity: pressed ? 0.65 : 1,
