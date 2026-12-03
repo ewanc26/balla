@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.0.3",
+          "buildVersion": "1000003",
+          "date": "2026-12-03",
+          "localizedDescription": "- Signing in on an iPhone works on the web. Browser sign-in used a popup tab, which gives the Balla tab half a second to acknowledge the new session and signs it out otherwise. iOS Safari pauses the tab you left, so the session was signed out and you landed back on the sign-in page, for ordinary sign-in and for switching on Groups alike. Web sign-in now goes to your server's approval page in the same tab and comes back to Balla. Desktop browsers no longer open a popup either.\n- No new scope, dependency, grant or endpoint; scope count stays 124 and oauth-client-metadata.json is byte-identical.\n- Full gate: deterministic tests, typecheck, Expo deps, audit and site build. With this build served in place of /app, entering a real handle went straight to its server's approval page in the same tab, with no popup; the approval itself was not completed.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.0.3/Balla-1.0.3.ipa",
+          "size": 14952444,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.0.2",
           "buildVersion": "1000002",
           "date": "2026-12-03",
