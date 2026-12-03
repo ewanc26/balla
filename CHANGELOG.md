@@ -3,6 +3,16 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.1.0
+
+- **The composer is laid out like Bluesky's.** Cancel, Drafts and Post are in the header (Post All for a thread). Your avatar sits beside the text, and the placeholder reads “What's up?”. Reply and quote settings are a pill, as is Labels when the post has media or a link card. Photos, camera, video, link card and place name are icons along the bottom, next to “add another post”, the post language and a character ring that fills towards the limit.
+- **Cancel asks before losing anything.** If you've written something, Cancel offers to save a draft to your account, discard it, or keep editing.
+- **Emoji picker on the web.** Wide browser windows get an emoji button in the composer toolbar. This adds the `rn-emoji-keyboard` dependency, which works offline and contacts no service.
+- **Quote from the action row.** Posts have a Quote button beside Repost, unless the author has turned quoting off.
+- **Phones show icons only.** On narrow screens the like, repost, quote and comment buttons show their icon and count, without the word.
+- **Sidebar footer.** On desktop, “Balla by Ewan Croft” sits above the handle instead of beside it, and the version is shown with its build number, as it is in Settings.
+- No new scope, grant or endpoint; scope count stays 124 and `oauth-client-metadata.json` is byte-identical. Editing every post of a thread inline is left for a later release.
+
 ## 1.0.6
 
 - **Preferences load again.** 1.0.5 sent every request through the AppView, including reading and saving preferences, which are stored on your own server. Some AppViews, Eurosky's among them, answer those with 501 Not Implemented, so saved feeds and other settings could not load. Preference calls now always go straight to your server.
