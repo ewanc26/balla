@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.0.4",
+          "buildVersion": "1000004",
+          "date": "2026-12-03",
+          "localizedDescription": "- Session security names any missing permissions. A server can grant fewer permissions than Balla asks for, and every call that needs a missing one then fails as if the session had expired. Settings → Session security now lists each permission Balla asked for but the grant does not hold, not just the count.\n- A failed feed shows its error code. Under “Your session needs renewing” and similar messages, the feed now shows the structured error code and HTTP status, for example ScopeMissingError · HTTP 403. Only a plain code is shown, never the server's own wording.\n- No new scope, dependency, grant or endpoint; scope count stays 124 and oauth-client-metadata.json is byte-identical.\n- Full gate: deterministic tests, typecheck, Expo deps, audit and site build.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.0.4/Balla-1.0.4.ipa",
+          "size": 14956275,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.0.3",
           "buildVersion": "1000003",
           "date": "2026-12-03",
