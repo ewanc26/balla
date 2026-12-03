@@ -269,25 +269,34 @@ export function atgroupFailureCopy(error: unknown, fallback: string): string {
 
 export type SpacesSupport = 'supported' | 'unsupported' | 'unknown';
 
+export type SpacesProbe =
+  | { state: 'answered'; status: number; error?: string | null; message?: string | null }
+  | { state: 'unavailable' | 'timeout' };
+
 /**
- * Whether the person's PDS can hold spaces, from its describeServer answer.
- * The spaces alpha says so with `spacesAlpha: true`; there is no stable flag
- * yet. A grant that already holds the Groups scopes also counts, since only a
- * spaces-capable server could have issued it. A server that answers without
- * the flag, or with an error status, does not support spaces; one that cannot
- * be reached or times out is unknown, and the caller keeps Groups hidden.
+ * Whether the person's PDS can hold spaces, from asking it to list their
+ * spaces with their own session (`com.atproto.space.listSpaces`). Since spaces
+ * went beta a PDS advertises no flag in describeServer, so the method is the
+ * test:
+ * - supported: it answers, or refuses with `ScopeMissingError` naming a
+ *   `space:` scope (what a session without the Groups scopes gets);
+ * - unsupported: it has no such method (501, `MethodNotImplemented`, 404), or
+ *   refuses for the `rpc:com.atproto.space.*` scope it would need to forward
+ *   the call elsewhere;
+ * - unknown: anything else, including no answer. Groups stay hidden and the
+ *   check runs again later.
+ * A grant already holding the Groups scopes counts as supported.
  */
-export function spacesSupportFrom(
-  read:
-    | { state: 'value'; value: unknown }
-    | { state: 'status' | 'unavailable' | 'invalid' | 'timeout' },
-  holdsGroupScopes: boolean,
-): SpacesSupport {
+export function spacesSupportFrom(probe: SpacesProbe, holdsGroupScopes: boolean): SpacesSupport {
   if (holdsGroupScopes) return 'supported';
-  if (read.state === 'value') {
-    const flag = (read.value as { spacesAlpha?: unknown } | null)?.spacesAlpha;
-    return flag === true ? 'supported' : 'unsupported';
-  }
-  if (read.state === 'status' || read.state === 'invalid') return 'unsupported';
+  if (probe.state !== 'answered') return 'unknown';
+  const { status, error, message } = probe;
+  if (status >= 200 && status < 300) return 'supported';
+  if (error === 'ScopeMissingError' && /"space:/.test(message ?? '')) return 'supported';
+  // Wanting `rpc:com.atproto.space.*` means the PDS would forward the call
+  // elsewhere: it does not serve the space methods itself.
+  if (error === 'ScopeMissingError' && /"rpc:com\.atproto\.space\./.test(message ?? '')) return 'unsupported';
+  if (status === 501 || status === 404 || error === 'MethodNotImplemented' || error === 'XRPCNotSupported')
+    return 'unsupported';
   return 'unknown';
 }

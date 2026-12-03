@@ -144,12 +144,23 @@ test('groups never render through PostCard and admin is native-only', () => {
   assert.match(read('../src/screens/SettingsScreen.tsx'), /navigate\('Atgroups'\)/);
 });
 
-test('Groups show only where the PDS says it holds spaces', () => {
-  assert.equal(spacesSupportFrom({ state: 'value', value: { spacesAlpha: true } }, false), 'supported');
-  assert.equal(spacesSupportFrom({ state: 'value', value: { did: 'did:web:x' } }, false), 'unsupported');
-  assert.equal(spacesSupportFrom({ state: 'value', value: { spacesAlpha: 'yes' } }, false), 'unsupported');
-  assert.equal(spacesSupportFrom({ state: 'status', status: 404 }, false), 'unsupported');
-  assert.equal(spacesSupportFrom({ state: 'invalid' }, false), 'unsupported');
+test('Groups show only where the PDS answers the space methods', () => {
+  const answered = (status, error, message = null) => ({ state: 'answered', status, error, message });
+  assert.equal(spacesSupportFrom(answered(200), false), 'supported');
+  assert.equal(
+    spacesSupportFrom(answered(403, 'ScopeMissingError', 'Missing required scope "space:*?authority=*&action=read_self"'), false),
+    'supported',
+  );
+  // A PDS without spaces refuses to forward the call for want of an rpc: scope.
+  assert.equal(
+    spacesSupportFrom(answered(403, 'ScopeMissingError', 'Missing required scope "rpc:com.atproto.space.listSpaces?aud=did:web:api.bsky.app#bsky_appview"'), false),
+    'unsupported',
+  );
+  assert.equal(spacesSupportFrom(answered(501, 'MethodNotImplemented'), false), 'unsupported');
+  assert.equal(spacesSupportFrom(answered(404, null), false), 'unsupported');
+  assert.equal(spacesSupportFrom(answered(400, 'XRPCNotSupported'), false), 'unsupported');
+  assert.equal(spacesSupportFrom(answered(500, 'InternalServerError'), false), 'unknown');
+  assert.equal(spacesSupportFrom(answered(403, 'ScopeMissingError', 'Missing required scope "rpc:app.bsky.x"'), false), 'unknown');
   assert.equal(spacesSupportFrom({ state: 'timeout' }, false), 'unknown');
   assert.equal(spacesSupportFrom({ state: 'unavailable' }, false), 'unknown');
   // A grant already holding the Groups scopes could only come from such a server.
@@ -163,5 +174,5 @@ test('the Settings row and every Groups screen are gated on spaces support', () 
   for (const screen of ['AtgroupsScreen', 'AtgroupScreen', 'AtgroupAdminScreen']) {
     assert.match(read(`../src/screens/${screen}.tsx`), /<AtgroupGate>/, screen);
   }
-  assert.match(read('../src/lib/atgroups.ts'), /readBoundedPublic\(/);
+  assert.match(read('../src/lib/atgroups.ts'), /com\.atproto\.space\.listSpaces\?limit=1/);
 });

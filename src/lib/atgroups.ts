@@ -6,13 +6,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import {
   getActiveDid,
-  getActivePdsUrl,
   getActiveSession,
   hasAtgroupScopes,
   oauthClient,
 } from './agent';
 import { spacesSupportFrom, type SpacesSupport } from './atgroupModel.ts';
-import { readBoundedPublic } from './boundedPublicFetch.ts';
+import { withDeadline } from './requestTimeout.ts';
 import { configureAtgroupSpaces, listConfirmedAtgroups } from './atgroupSpaces.ts';
 
 configureAtgroupSpaces({
@@ -64,13 +63,21 @@ export function checkSpacesSupport(): Promise<SpacesSupport> {
     pending = (async () => {
       const held = await hasAtgroupScopes();
       if (held) return 'supported' as const;
-      const pds = await getActivePdsUrl();
-      if (!pds) return 'unknown' as const;
-      const read = await readBoundedPublic(
-        `${pds.replace(/\/$/, '')}/xrpc/com.atproto.server.describeServer`,
-        { parse: (res) => res.json() },
-      );
-      return spacesSupportFrom(read, false);
+      const session = getActiveSession();
+      if (!session) return 'unknown' as const;
+      const outcome = await withDeadline(async (signal) => {
+        try {
+          const res = await session.fetchHandler('/xrpc/com.atproto.space.listSpaces?limit=1', { signal });
+          const body = (await res.json().catch(() => null)) as { error?: unknown; message?: unknown } | null;
+          const error = typeof body?.error === 'string' ? body.error : null;
+          // Read only to see which scope was named; never shown or logged.
+          const message = typeof body?.message === 'string' ? body.message : null;
+          return { state: 'answered' as const, status: res.status, error, message };
+        } catch {
+          return { state: 'unavailable' as const };
+        }
+      }, {});
+      return spacesSupportFrom(outcome.state === 'timeout' ? { state: 'timeout' } : outcome.value, false);
     })();
     support.set(did, pending);
     // An unreachable server is asked again next time rather than remembered.

@@ -376,16 +376,6 @@ export function getActiveSession(): OAuthSession | null {
   return session;
 }
 
-/** The active account's PDS origin, from its token's audience. Not a secret. */
-export async function getActivePdsUrl(): Promise<string | null> {
-  if (!session) return null;
-  try {
-    return (await session.getTokenInfo(false)).aud;
-  } catch {
-    return null;
-  }
-}
-
 /** Whether the active session already holds the Groups scopes. */
 export async function hasAtgroupScopes(): Promise<boolean> {
   if (!session) return false;
