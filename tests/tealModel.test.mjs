@@ -76,6 +76,7 @@ test('a current play is normalised into the strip shape', () => {
     durationSeconds: 248,
     playedAt: PLAYED,
     originUri: currentRecord.originUri,
+    releaseMbId: currentRecord.releaseMbId ?? null,
   });
 });
 
@@ -185,4 +186,61 @@ test('teal helpers never write records, log or persist data', () => {
   ]) {
     assert.equal(source.includes(forbidden), false, `${forbidden} must not appear in teal sources`);
   }
+});
+
+import {
+  appleArtworkFrom,
+  currentTealPlay,
+  spotifyArtworkFrom,
+  tealArtworkSource,
+} from '../src/lib/tealModel.ts';
+
+const STATUS = {
+  time: '2026-12-03T06:45:21Z',
+  expiry: '2026-12-03T06:55:21Z',
+  item: {
+    artists: [{ artistName: 'BEATFORGE' }],
+    trackName: 'Lets go',
+    releaseName: 'Lets go - Single',
+    playedTime: '2026-12-03T06:45:21Z',
+    originUri: 'https://music.apple.com/gb/album/lets-go/6831156131?i=6831156132',
+  },
+};
+
+test('a status is the current play only until it expires', () => {
+  const during = Date.parse('2026-12-03T06:50:00Z');
+  const after = Date.parse('2026-12-03T06:56:00Z');
+  assert.equal(currentTealPlay(STATUS, 'at://s', during)?.title, 'Lets go');
+  assert.equal(currentTealPlay(STATUS, 'at://s', after), null);
+  const noExpiry = { ...STATUS, expiry: undefined };
+  assert.ok(currentTealPlay(noExpiry, 'at://s', Date.parse('2026-12-03T06:54:00Z')));
+  assert.equal(currentTealPlay(noExpiry, 'at://s', Date.parse('2026-12-03T06:56:00Z')), null);
+  assert.equal(currentTealPlay(null, 'at://s'), null);
+});
+
+test('artwork comes from MusicBrainz first, then the linked service', () => {
+  assert.deepEqual(tealArtworkSource({ releaseMbId: '76DF3287-6CDA-33EB-8E9A-044B5E15FFDD', originUri: null }), {
+    kind: 'coverart',
+    url: 'https://coverartarchive.org/release/76df3287-6cda-33eb-8e9a-044b5e15ffdd/front-250',
+  });
+  assert.deepEqual(tealArtworkSource({ releaseMbId: null, originUri: STATUS.item.originUri }), {
+    kind: 'apple',
+    lookup: 'https://itunes.apple.com/lookup?id=6831156132&country=gb',
+  });
+  assert.equal(
+    tealArtworkSource({ releaseMbId: null, originUri: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT' })?.kind,
+    'spotify',
+  );
+  assert.equal(tealArtworkSource({ releaseMbId: 'nope', originUri: 'http://music.apple.com/x/1' }), null);
+  assert.equal(tealArtworkSource({ releaseMbId: null, originUri: 'https://example.com/a' }), null);
+});
+
+test('artwork URLs are read from the service answers', () => {
+  assert.equal(
+    appleArtworkFrom({ results: [{ artworkUrl100: 'https://is1.mzstatic.com/x/100x100bb.jpg' }] }),
+    'https://is1.mzstatic.com/x/300x300bb.jpg',
+  );
+  assert.equal(appleArtworkFrom({ results: [] }), null);
+  assert.equal(spotifyArtworkFrom({ thumbnail_url: 'https://i.scdn.co/image/abc' }), 'https://i.scdn.co/image/abc');
+  assert.equal(spotifyArtworkFrom({ thumbnail_url: 'javascript:alert(1)' }), null);
 });

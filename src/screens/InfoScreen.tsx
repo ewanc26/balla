@@ -34,7 +34,7 @@ const TOPICS: Record<string, Topic> = {
       'Balla is a client for the AT Protocol. It does not run a server that stores your posts, profile or social graph. Your content remains on your PDS and is shown through Bluesky’s AppView.',
       'Your OAuth session, including DPoP keys and tokens, stays in the app’s local storage. The last signed-in DID is kept only so the app can restore the session.',
       'Balla does not ask for or store your password. Signing out removes the local DID and asks your server to revoke the OAuth session.',
-      'Balla adds no analytics, advertising or tracking SDK. Requests go to your PDS, Bluesky’s AppView and the labeler used for reports.',
+      'Balla adds no analytics, advertising or tracking SDK. Requests go to your PDS, Bluesky’s AppView and the labeler used for reports. With “Show what’s playing” on, a teal.fm track’s cover is looked up at the Cover Art Archive, Apple’s iTunes lookup or Spotify, by release or track id only.',
     ],
     link: { label: 'Open the full privacy page', url: PRIVACY },
   },

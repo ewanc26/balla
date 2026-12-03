@@ -28,6 +28,7 @@ export type TealPlay = {
   durationSeconds: number | null;
   playedAt: string | null;
   originUri: string | null;
+  releaseMbId: string | null;
 };
 
 /** Build a teal.fm profile link from a DID (or handle). */
@@ -89,6 +90,7 @@ export function normaliseTealPlay(
     durationSeconds: duration,
     playedAt: cleanText(record.playedTime) || null,
     originUri: cleanText(record.originUri) || cleanText(record.originUrl) || null,
+    releaseMbId: cleanText(record.releaseMbId) || null,
   };
 }
 
@@ -139,4 +141,70 @@ export function atprotoPdsEndpoint(didDocument: unknown): string | null {
     }
   }
   return null;
+}
+
+/** The now-playing status record (key `self`), current and legacy spellings. */
+export const TEAL_STATUS_COLLECTIONS = ['fm.teal.actor.status', 'fm.teal.alpha.actor.status'] as const;
+
+/**
+ * The track a status says is playing now, or null once it has expired. A
+ * status with no expiry counts as current for ten minutes after its time.
+ */
+export function currentTealPlay(value: unknown, uri: string, now = Date.now()): TealPlay | null {
+  if (!value || typeof value !== 'object') return null;
+  const record = value as Record<string, unknown>;
+  const time = Date.parse(cleanText(record.time));
+  const expiry = Date.parse(cleanText(record.expiry));
+  const until = Number.isFinite(expiry) ? expiry : Number.isFinite(time) ? time + 10 * 60_000 : Number.NaN;
+  if (!Number.isFinite(until) || until <= now) return null;
+  return normaliseTealPlay(record.item, uri, 'fm.teal.feed.play');
+}
+
+const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type TealArtworkSource =
+  | { kind: 'coverart'; url: string }
+  | { kind: 'apple'; lookup: string }
+  | { kind: 'spotify'; oembed: string };
+
+/**
+ * Where a play's cover can come from, in order of preference: the Cover Art
+ * Archive for a MusicBrainz release, else the service the play links to.
+ */
+export function tealArtworkSource(play: Pick<TealPlay, 'releaseMbId' | 'originUri'>): TealArtworkSource | null {
+  if (play.releaseMbId && MBID.test(play.releaseMbId)) {
+    return { kind: 'coverart', url: `https://coverartarchive.org/release/${play.releaseMbId.toLowerCase()}/front-250` };
+  }
+  let url: URL;
+  try {
+    url = new URL(play.originUri ?? '');
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:') return null;
+  if (url.hostname === 'music.apple.com') {
+    const parts = url.pathname.split('/').filter(Boolean);
+    const id = url.searchParams.get('i') || parts.reverse().find((part) => /^\d+$/.test(part));
+    if (!id || !/^\d+$/.test(id)) return null;
+    const country = /^[a-z]{2}$/.test(url.pathname.split('/')[1] ?? '') ? url.pathname.split('/')[1] : 'us';
+    return { kind: 'apple', lookup: `https://itunes.apple.com/lookup?id=${id}&country=${country}` };
+  }
+  if (url.hostname === 'open.spotify.com' && /^\/(intl-[a-z-]+\/)?(track|album)\/[A-Za-z0-9]+$/.test(url.pathname)) {
+    return { kind: 'spotify', oembed: `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com${url.pathname}`)}` };
+  }
+  return null;
+}
+
+/** The artwork URL inside an iTunes lookup answer, at 300px. */
+export function appleArtworkFrom(body: unknown): string | null {
+  const results = (body as { results?: unknown })?.results;
+  const first = Array.isArray(results) ? (results[0] as Record<string, unknown> | undefined) : undefined;
+  const art = typeof first?.artworkUrl100 === 'string' ? first.artworkUrl100 : '';
+  return /^https:\/\//.test(art) ? art.replace(/\/\d+x\d+bb\./, '/300x300bb.') : null;
+}
+
+/** The thumbnail inside a Spotify oEmbed answer. */
+export function spotifyArtworkFrom(body: unknown): string | null {
+  const thumb = (body as { thumbnail_url?: unknown })?.thumbnail_url;
+  return typeof thumb === 'string' && /^https:\/\//.test(thumb) ? thumb : null;
 }

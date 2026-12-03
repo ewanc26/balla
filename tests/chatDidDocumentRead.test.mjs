@@ -88,11 +88,11 @@ test('the chat screen has no raw public fetch and delegates the DID read', () =>
 test('v0.95.0 records the bounded chat DID read with parity and unchanged metadata', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.2.1');
-  assert.equal(appJson.expo.version, '1.2.1');
+  assert.equal(pkg.version, '1.3.0');
+  assert.equal(appJson.expo.version, '1.3.0');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.2\.1<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.0<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
@@ -109,7 +109,7 @@ test('v0.95.0 records the bounded chat DID read with parity and unchanged metada
   const metadata = read('../oauth-client-metadata.json');
   assert.equal(
     createHash('sha256').update(metadata).digest('hex'),
-    'edc9ed95654fec6b23591a222b23d4ece20301c2bdadd1171cc4987a6aae4125',
+    'edacc712cd65533717413708235ff0851900ac4b62ec4b55542c3a572aebfe8c',
   );
-  assert.equal(JSON.parse(metadata).scope.split(/\s+/).filter(Boolean).length, 129);
+  assert.equal(JSON.parse(metadata).scope.split(/\s+/).filter(Boolean).length, 130);
 });

@@ -118,8 +118,8 @@ export function AppearanceScreen({ navigation }: { navigation: any }) {
 
       <SettingSection title="Music activity" detail="On profiles">
         <SettingSwitch
-          label="Show recent plays"
-          detail="A compact strip from public teal.fm records in a profile’s repository. Nothing is written or stored by Balla."
+          label="Show what's playing"
+          detail="The track a profile is playing now, from its public teal.fm status. The cover comes from the Cover Art Archive, Apple Music or Spotify, by release or track id only. Nothing is written or stored by Balla."
           value={preferences.showMusicActivity}
           onChange={setShowMusicActivity}
         />

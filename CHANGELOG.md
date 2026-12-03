@@ -3,6 +3,13 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.3.0
+
+- **Custom feeds load again.** Opening a custom feed through some servers, eurosky.social included, failed with a 403: the server also checks for permission to fetch the feed's skeleton, which Balla never asked for. Balla now asks for `app.bsky.feed.getFeedSkeleton` for the AppView alongside `getFeed`. Existing sessions need one **Renew permissions** (Settings → Session security) or a fresh sign-in.
+- **Playing now, from teal.fm.** The profile music strip becomes a single card showing the track the person is playing right now, from their public `fm.teal.actor.status` record, and it disappears when the status expires. It checks again every minute while the profile is open. Tapping it opens the track.
+- **Cover art.** The card shows the release's cover from the Cover Art Archive, Apple's public iTunes lookup or Spotify's oEmbed, whichever matches the play. Only the release or track id is sent. The Appearance switch is now “Show what's playing”, and the privacy page, the Info screen and the compliance notes list these lookups.
+- Scopes: 130 tokens (one added). The client metadata changes.
+
 ## 1.2.1
 
 - **One frame on desktop.** Profiles, Settings, threads and other screens opened over the feed keep Balla's top bar and left sidebar on wide windows, instead of a separate header squeezed into the reading column. Their own header is a page title, with a back arrow and the title left-aligned, not a second bar. Phones are unchanged.
