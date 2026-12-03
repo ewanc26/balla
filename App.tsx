@@ -439,14 +439,17 @@ export default function App() {
                       <View style={{ flex: 1, maxWidth: READING_COLUMN_MAX_WIDTH }}>
                         <Stack.Navigator
                           screenOptions={({ navigation }) => ({
-                            headerStyle: { backgroundColor: p.chrome },
-                            headerTintColor: p.chromeAction,
+                            // With the app bar above it on a wide window, the
+                            // screen's own header is a page title, not a second
+                            // bar: the page colour, the title left-aligned.
+                            headerStyle: { backgroundColor: showLeft ? p.bg : p.chrome },
+                            headerTintColor: showLeft ? p.accent : p.chromeAction,
                             headerTitleStyle: {
-                              color: p.chromeText,
-                              fontSize: 17,
-                              fontWeight: '600',
+                              color: showLeft ? p.text : p.chromeText,
+                              fontSize: showLeft ? 20 : 17,
+                              fontWeight: showLeft ? '800' : '600',
                             },
-                            headerTitleAlign: 'center',
+                            headerTitleAlign: showLeft ? 'left' : 'center',
                             headerShadowVisible: false,
                             contentStyle: { backgroundColor: p.bg },
                             ...(Platform.OS === 'web'
