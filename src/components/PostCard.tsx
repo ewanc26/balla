@@ -43,6 +43,8 @@ import { loadPostReactions } from '../lib/reactions';
 import { isEdited } from '../lib/postEditModel';
 import { postEditRecord, subscribePostEdits } from '../lib/postEditStore';
 import { EditedBadge } from './EditedBadge';
+import { useWideControls } from '../lib/useWideControls';
+import { postActionLabel } from '../lib/postActionLabelModel.ts';
 import { replyContextForPost } from '../lib/replyContext.ts';
 import {
   QUOTE_UNAVAILABLE_COPY,
@@ -93,6 +95,7 @@ export function PostCard({
 }: PostCardProps) {
   const p = usePalette();
   const wraps = actionRowWraps(useWindowDimensions().fontScale);
+  const actionWords = useWideControls();
   const font = useFontScale();
   const { preferences } = usePreferences();
   const navigation = useNavigation<any>();
@@ -391,9 +394,12 @@ export function PostCard({
     </>
   );
 
-  const likeLabel = liked ? 'Liked' : likes > 0 ? formatCount(likes) : 'Like';
-  const repostLabel = reposts > 0 ? formatCount(reposts) : 'Repost';
-  const replyLabel = replies > 0 ? formatCount(replies) : 'Comment';
+  // Small screens show icons and counts only; words fit on wide windows.
+  const likeLabel = postActionLabel(likes, liked ? 'Liked' : 'Like', actionWords, formatCount);
+  const repostLabel = postActionLabel(reposts, 'Repost', actionWords, formatCount);
+  const quoteLabel = postActionLabel(quotes, 'Quote', actionWords, formatCount);
+  const replyLabel = postActionLabel(replies, 'Comment', actionWords, formatCount);
+  const canQuote = !post?.viewer?.embeddingDisabled;
 
   return (
     <>
@@ -692,6 +698,15 @@ export function PostCard({
             busy={repostBusy}
             onPress={toggleRepost}
           />
+          {canQuote ? (
+            <ActionButton
+              icon="chatbox-ellipses-outline"
+              color={p.secondary}
+              label={quoteLabel}
+              accessibilityLabel="Quote post"
+              onPress={() => navigation.navigate('Compose', { quote: post })}
+            />
+          ) : null}
           <ActionButton
             icon="chatbubble-outline"
             color={p.secondary}
