@@ -21,3 +21,10 @@ test('the action row offers quoting unless the author disabled it', async () => 
   assert.match(card, /navigate\('Compose', \{ quote: post \}\)/);
   assert.match(card, /embeddingDisabled/);
 });
+
+test('feed videos pause when their screen is not in front', async () => {
+  const card = await readFile(new URL('../src/components/PostCard.tsx', import.meta.url), 'utf8');
+  assert.match(card, /const focused = useIsFocused\(\)/);
+  assert.match(card, /if \(!focused\) \{\n\s+if \(player\.playing\) player\.pause\(\);/);
+  assert.match(card, /\[player, preferences\.disableAutoplay, focused\]/);
+});

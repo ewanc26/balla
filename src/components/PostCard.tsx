@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { openExternalUrl } from '../lib/openLink';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { agent } from '../lib/agent';
@@ -1046,6 +1046,9 @@ function LinkCard({ card }: { card: ExternalView }) {
 function VideoEmbed({ video }: { video: VideoViewData }) {
   const p = usePalette();
   const { preferences } = usePreferences();
+  // A screen pushed on top (Settings, a thread) or another tab leaves this
+  // one mounted; media must stop when it is no longer the screen in front.
+  const focused = useIsFocused();
   const player = useVideoPlayer(
     { uri: video.playlist, contentType: 'hls' },
     (instance) => {
@@ -1059,6 +1062,10 @@ function VideoEmbed({ video }: { video: VideoViewData }) {
   // official client stores it inverted as `disableAutoplay` and starts media
   // only when it is off; GIFs still loop muted once playing.
   useEffect(() => {
+    if (!focused) {
+      if (player.playing) player.pause();
+      return;
+    }
     if (preferences.disableAutoplay) {
       if (player.playing) player.pause();
       return;
@@ -1067,7 +1074,7 @@ function VideoEmbed({ video }: { video: VideoViewData }) {
     return () => {
       if (player.playing) player.pause();
     };
-  }, [player, preferences.disableAutoplay]);
+  }, [player, preferences.disableAutoplay, focused]);
 
   const ratio = video.aspectRatio
     ? Math.max(0.75, Math.min(1.91, video.aspectRatio.width / video.aspectRatio.height))
