@@ -2,7 +2,7 @@
   "expo": {
     "name": "Balla",
     "slug": "balla",
-    "version": "0.98.0",
+    "version": "1.0.0",
     "scheme": [
       "balla",
       "click.croft.balla"
@@ -18,11 +18,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "click.croft.balla",
-      "buildNumber": "98000"
+      "buildNumber": "1000000"
     },
     "android": {
       "package": "click.croft.balla",
-      "versionCode": 98000,
+      "versionCode": 1000000,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.RECORD_AUDIO",

@@ -3,7 +3,7 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
-## Unreleased
+## 1.0.0
 
 - **Atmosphere groups (beta).** Settings → Groups opens groups built on the Atmosphere Groups spec (`org.atgrp.*`). A group is an account of its own on a group host, so its name, members and roles carry across apps. You can open a group by handle, read its public profile and join policy, see invites (Balla makes your inbox space), join, ask to join with a message, withdraw a request, accept an invite and leave. Members see the roster (with who has not confirmed yet), the rules and the group's wall.
 - **Group walls.** A wall is a Balla space, `click.croft.balla.wall`, under the group: newest first, members only, with posts kept in each member's own repository. The spec leaves walls, forums and other modalities to apps, so other apps won't show Balla walls until a shared lexicon exists. Wall posts have no likes, reposts or bookmarks, and the card doesn't pretend to.
