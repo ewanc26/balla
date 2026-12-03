@@ -53,5 +53,5 @@ test('the release and public copy describe the settings-only facts', () => {
   assert.match(compliance, /Home feed no longer repeats/);
   assert.match(features, /Home feed no longer repeats/);
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
 });

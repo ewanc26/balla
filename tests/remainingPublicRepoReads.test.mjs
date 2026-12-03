@@ -74,5 +74,5 @@ test('v0.95.0 records the correction and the completed reader coverage', () => {
   assert.match(site, /reaction chips, teal\.fm play strips/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
 });

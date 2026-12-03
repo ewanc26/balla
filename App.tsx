@@ -86,6 +86,7 @@ import { ListsScreen } from './src/screens/ListsScreen';
 import { AtgroupsScreen } from './src/screens/AtgroupsScreen';
 import { AtgroupScreen } from './src/screens/AtgroupScreen';
 import { AtgroupAdminScreen } from './src/screens/AtgroupAdminScreen';
+import { StartAtgroupScreen } from './src/screens/StartAtgroupScreen';
 import { ListDetailScreen } from './src/screens/ListDetailScreen';
 import { ListEditScreen } from './src/screens/ListEditScreen';
 import { ListMembersScreen } from './src/screens/ListMembersScreen';
@@ -545,6 +546,7 @@ export default function App() {
                           <Stack.Screen name="Atgroups" component={AtgroupsScreen} options={{ title: 'Groups' }} />
                           <Stack.Screen name="Atgroup" component={AtgroupScreen} options={{ title: 'Group' }} />
                           <Stack.Screen name="AtgroupAdmin" component={AtgroupAdminScreen} options={{ title: 'Manage group' }} />
+                          <Stack.Screen name="StartAtgroup" component={StartAtgroupScreen} options={{ title: 'Start a group' }} />
                           <Stack.Screen name="ListDetail" component={ListDetailScreen} />
                           <Stack.Screen name="ListEdit" component={ListEditScreen} />
                           <Stack.Screen name="ListMembers" component={ListMembersScreen} />

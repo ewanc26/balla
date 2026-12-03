@@ -193,7 +193,7 @@ test('v0.95.0 records the bounded read and keeps version and metadata parity', (
   const metadata = read('../oauth-client-metadata.json');
   assert.equal(
     createHash('sha256').update(metadata).digest('hex'),
-    '246b30f25110a86ea3b92e190ffad4587d4e41d24880e5df1f1e304338738282',
+    'edc9ed95654fec6b23591a222b23d4ece20301c2bdadd1171cc4987a6aae4125',
   );
-  assert.equal(JSON.parse(metadata).scope.split(/\s+/).filter(Boolean).length, 124);
+  assert.equal(JSON.parse(metadata).scope.split(/\s+/).filter(Boolean).length, 129);
 });

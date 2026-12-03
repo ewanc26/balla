@@ -30,6 +30,7 @@ import {
   AtgroupGate,
 } from '../components/AtgroupParts';
 import { usePalette } from '../theme';
+import { GroupModerationHistoryCard, GroupReportSheet } from '../components/AtgroupModeration';
 
 type Did = `did:${string}:${string}`;
 type Tab = 'wall' | 'members' | 'about';
@@ -51,6 +52,7 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
   const [profile, setProfile] = useState<AtgroupProfile | null>(null);
   const [members, setMembers] = useState<AtgroupMembers | null>(null);
   const [wall, setWall] = useState<WallPost[] | null>(null);
+  const [reporting, setReporting] = useState<{ subject: string; label: string } | null>(null);
   const [wallMissing, setWallMissing] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<Tab>('wall');
@@ -340,6 +342,11 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
                 key={post.uri}
                 post={post}
                 authorName={names[post.author] || post.author}
+                onReport={
+                  post.author !== me
+                    ? () => setReporting({ subject: post.uri, label: `${names[post.author] || 'this'}'s post` })
+                    : undefined
+                }
                 onDelete={
                   post.author === me
                     ? () =>
@@ -365,6 +372,14 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
                 {m.roleNames.join(', ')}
                 {m.confirmed ? '' : ' · not confirmed yet'}
               </AtgroupNote>
+              {m.did !== me ? (
+                <AtgroupButton
+                  label="Report"
+                  kind="link"
+                  accessibilityLabel={`Report ${names[m.did] || m.did} to the group's moderators`}
+                  onPress={() => setReporting({ subject: m.did, label: names[m.did] || 'this member' })}
+                />
+              ) : null}
             </View>
           ))}
         </AtgroupCard>
@@ -382,6 +397,14 @@ function AtgroupScreenBody({ route, navigation }: { route: any; navigation: any 
           ))}
         </AtgroupCard>
       ) : null}
+      {isMember && tab === 'about' ? <GroupModerationHistoryCard group={group} /> : null}
+      <GroupReportSheet
+        visible={!!reporting}
+        group={group}
+        subject={reporting?.subject ?? ''}
+        subjectLabel={reporting?.label ?? ''}
+        onClose={() => setReporting(null)}
+      />
     </ScrollView>
   );
 }

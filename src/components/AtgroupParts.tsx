@@ -107,10 +107,12 @@ export function WallPostCard({
   post,
   authorName,
   onDelete,
+  onReport,
 }: {
   post: WallPost;
   authorName: string;
   onDelete?: () => void;
+  onReport?: () => void;
 }) {
   const p = usePalette();
   return (
@@ -124,6 +126,9 @@ export function WallPostCard({
           <Text style={{ color: p.secondary, fontSize: 12 }}>{timeAgo(post.createdAt)}</Text>
         </View>
         {onDelete ? <AtgroupButton label="Delete" kind="secondary" onPress={onDelete} /> : null}
+        {onReport ? (
+          <AtgroupButton label="Report" kind="link" accessibilityLabel={`Report ${authorName}'s post to the group's moderators`} onPress={onReport} />
+        ) : null}
       </View>
       <Text style={{ color: p.text, fontSize: 15, lineHeight: 21 }}>{post.text}</Text>
     </AtgroupCard>

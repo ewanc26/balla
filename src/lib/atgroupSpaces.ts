@@ -197,14 +197,27 @@ export type AtgroupInvite = { group: string; rkey: string; message: string | nul
 /** Make the person's inbox if it is missing, then read the invites in it. */
 export async function loadInvites(): Promise<AtgroupInvite[]> {
   const client = personClient();
-  let inbox: SpaceClient<typeof org.atgrp.inbox.main>;
+  // Open the inbox first and create it only when it is missing, so a normal
+  // visit makes no failing request.
+  const open = () =>
+    SpaceClient.openSpace(org.atgrp.inbox, { authority: client.did as Did }, withResolver({ agent: client.agent }));
+  let inbox: SpaceClient<typeof org.atgrp.inbox.main> = open();
+  try {
+    return await readInvites(inbox);
+  } catch (e) {
+    if ((e as { error?: unknown }).error !== 'SpaceNotFound') throw e;
+  }
   try {
     const policy = memberspace.policy.$build({ publicWrite: true });
     inbox = await SpaceClient.createSpace(client.agent, org.atgrp.inbox, { policy }, withResolver({}));
   } catch (e) {
     if ((e as { error?: unknown }).error !== 'SpaceAlreadyExists') throw e;
-    inbox = SpaceClient.openSpace(org.atgrp.inbox, { authority: client.did as Did }, withResolver({ agent: client.agent }));
+    inbox = open();
   }
+  return readInvites(inbox);
+}
+
+async function readInvites(inbox: SpaceClient<typeof org.atgrp.inbox.main>): Promise<AtgroupInvite[]> {
   const now = new Date().toISOString();
   const out: AtgroupInvite[] = [];
   for await (const r of inbox.allRecords()) {
@@ -215,7 +228,7 @@ export async function loadInvites(): Promise<AtgroupInvite[]> {
   return out;
 }
 
-async function hostService(group: Did): Promise<`did:${string}:${string}#atgrp`> {
+async function hostService_(group: Did): Promise<`did:${string}:${string}#atgrp`> {
   const { host } = await resolveAtgroup(group);
   if (!host) throw Object.assign(new Error('The group names no host.'), { error: 'GroupNotFound' });
   const described = await new Client(host).call(com.atproto.server.describeServer);
@@ -232,7 +245,7 @@ export async function requestJoin(group: Did, message?: string): Promise<'admitt
   const asked = await client.call(
     org.atgrp.requestJoin,
     { group, ...(message ? { message } : {}) },
-    { service: await hostService(group) },
+    { service: await hostService_(group) },
   );
   if (asked.status !== 'admitted') return 'pending';
   await confirmMembership(group);
@@ -246,13 +259,13 @@ export async function confirmMembership(group: Did) {
 }
 
 export async function cancelJoinRequest(group: Did) {
-  await personClient().call(org.atgrp.cancelJoinRequest, { group }, { service: await hostService(group) });
+  await personClient().call(org.atgrp.cancelJoinRequest, { group }, { service: await hostService_(group) });
 }
 
 /** Leave: the host deletes the group's membership; the person deletes their confirmation. */
 export async function leaveAtgroup(group: Did) {
   const client = personClient();
-  await client.call(org.atgrp.leaveGroup, { group }, { service: await hostService(group) });
+  await client.call(org.atgrp.leaveGroup, { group }, { service: await hostService_(group) });
   const space = SpaceClient.openSpace(membersSpace, { authority: group }, withResolver({ agent: client.agent }));
   await space.delete(org.atgrp.confirmation.$type).catch(() => {
     // The confirmation is the person's own; a missing one is already gone.
@@ -357,4 +370,129 @@ export async function createWall(gs: GroupSession) {
     grants: [{ role: 'member', read: true, write: true }],
   });
   await SpaceClient.createSpace(client.agent, wallSpace, { policy } as never, withResolver({}));
+}
+
+// ---- Starting a group, reporting to one, and finding groups ----
+
+export type GroupHost = { url: string; did: Did; domains: string[] };
+
+/** A group host's DID and handle domains, from its describeServer. */
+export async function describeGroupHost(input: string): Promise<GroupHost> {
+  const raw = input.trim().replace(/\/+$/, '');
+  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  const described = await new Client(url).call(com.atproto.server.describeServer);
+  const domains = (described.availableUserDomains ?? []).map((d: string) => (d.startsWith('.') ? d : `.${d}`));
+  return { url, did: described.did as Did, domains };
+}
+
+const hostService = (host: GroupHost) => `${host.did}#atgrp` as `did:${string}:${string}#atgrp`;
+
+/** Spend an invite code so this person may start groups on the host. */
+export async function redeemGroupInvite(host: GroupHost, code: string) {
+  await personClient().call(
+    org.atgrp.internal.redeemInviteCode,
+    { code: code.trim().toLowerCase() },
+    { service: hostService(host) },
+  );
+}
+
+export type NewGroup = {
+  label: string;
+  domain: string;
+  displayName: string;
+  description?: string;
+  joinPolicy: 'open' | 'approval' | 'invite';
+};
+
+/** Start a group on the host. The person becomes its founder and first admin. */
+export async function startAtgroup(host: GroupHost, group: NewGroup): Promise<Did> {
+  const created = await personClient().call(
+    org.atgrp.internal.createGroup,
+    {
+      handle: `${group.label}${group.domain}` as `${string}.${string}`,
+      displayName: group.displayName,
+      ...(group.description ? { description: group.description } : {}),
+      joinPolicy: group.joinPolicy,
+    },
+    { service: hostService(host) },
+  );
+  return created.did as Did;
+}
+
+export type GroupReportReason = 'spam' | 'violation' | 'misleading' | 'nsfw' | 'rude' | 'other';
+
+/** Report a record or member to the group's own moderators. */
+export async function reportToAtgroup(group: Did, subject: string, reason: GroupReportReason, note?: string) {
+  const reasonType = `org.atgrp.mod.defs#reason${reason[0].toUpperCase()}${reason.slice(1)}`;
+  await personClient().call(
+    org.atgrp.mod.submitReport,
+    { group, subject, reasonType, ...(note?.trim() ? { reason: note.trim() } : {}) } as never,
+    { service: await hostService_(group) },
+  );
+}
+
+/** Appeal a moderation decision the group made about the person or their records. */
+export async function appealToAtgroup(group: Did, subject: string, note?: string) {
+  await personClient().call(
+    org.atgrp.mod.submitAppeal,
+    { group, subject, ...(note?.trim() ? { note: note.trim() } : {}) } as never,
+    { service: await hostService_(group) },
+  );
+}
+
+export type GroupModerationEvent = { id: string; createdAt: string; subject: string; kind: string };
+
+/** What the person has reported or appealed to this group, and what came of it. */
+export async function myGroupModerationHistory(group: Did): Promise<GroupModerationEvent[]> {
+  const out = await personClient().call(
+    org.atgrp.mod.querySelfHistory,
+    { group } as never,
+    { service: await hostService_(group) },
+  );
+  return (out.events ?? []).map((e: { eventId: string; createdAt: string; subject: string; event?: { $type?: string } }) => ({
+    id: e.eventId,
+    createdAt: e.createdAt,
+    subject: e.subject,
+    kind: (e.event?.$type ?? '').split('#')[1] ?? 'event',
+  }));
+}
+
+/**
+ * Whether an account declares itself a group: an `org.atgrp.declaration`
+ * record (key `self`) in its public repo, read from its own PDS.
+ */
+export async function isDeclaredAtgroup(did: string, signal?: AbortSignal): Promise<boolean> {
+  const { host } = await resolveAtgroup(did);
+  if (!host) return false;
+  const url = `${host.replace(/\/+$/, '')}/xrpc/com.atproto.repo.getRecord?repo=${encodeURIComponent(did)}&collection=org.atgrp.declaration&rkey=self`;
+  const res = await fetch(url, { signal });
+  return res.ok;
+}
+
+/**
+ * Groups among the accounts the person follows: each follow's public repo is
+ * checked for a declaration. Bounded: the first `limit` follows, a few at a
+ * time, each with its own deadline, so a slow server only drops that one.
+ */
+export async function findFollowedAtgroups(
+  follows: string[],
+  { limit = 200, concurrency = 6, timeoutMs = 6000 }: { limit?: number; concurrency?: number; timeoutMs?: number } = {},
+): Promise<string[]> {
+  const queue = follows.slice(0, limit);
+  const found: string[] = [];
+  async function worker() {
+    for (let did = queue.shift(); did; did = queue.shift()) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        if (await isDeclaredAtgroup(did, controller.signal)) found.push(did);
+      } catch {
+        // Unreachable or not a group; skip it.
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  return found;
 }

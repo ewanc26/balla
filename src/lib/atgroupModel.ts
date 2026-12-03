@@ -19,6 +19,11 @@ export const ATGROUP_PERSON_SCOPES = [
   'rpc:org.atgrp.requestJoin?aud=*',
   'rpc:org.atgrp.cancelJoinRequest?aud=*',
   'rpc:org.atgrp.leaveGroup?aud=*',
+  'rpc:org.atgrp.internal.redeemInviteCode?aud=*',
+  'rpc:org.atgrp.internal.createGroup?aud=*',
+  'rpc:org.atgrp.mod.submitReport?aud=*',
+  'rpc:org.atgrp.mod.submitAppeal?aud=*',
+  'rpc:org.atgrp.mod.querySelfHistory?aud=*',
 ] as const;
 
 /**
@@ -262,6 +267,17 @@ export function atgroupFailureCopy(error: unknown, fallback: string): string {
       return "Your roles in this group don't allow that.";
     case 'RepoDeactivated':
       return 'This group is switched off by its host.';
+    case 'NotAllowed':
+      return 'This host only lets invited people start groups. Enter an invite code from whoever runs it.';
+    case 'InvalidInviteCode':
+      return "That invite code isn't valid here, or it has been used up.";
+    case 'InvalidAdmission':
+      return 'That invitation has expired or is not trusted by this host.';
+    case 'HandleTaken':
+    case 'HandleNotAvailable':
+      return 'Another group already has that address. Try a different one.';
+    case 'InvalidHandle':
+      return "That address can't be used. Use letters, numbers and dashes.";
     default:
       return fallback;
   }
@@ -299,4 +315,51 @@ export function spacesSupportFrom(probe: SpacesProbe, holdsGroupScopes: boolean)
   if (status === 501 || status === 404 || error === 'MethodNotImplemented' || error === 'XRPCNotSupported')
     return 'unsupported';
   return 'unknown';
+}
+
+/**
+ * The address label a group name suggests, as the host console does:
+ * lowercase, runs of anything else become one dash, trimmed to 63.
+ */
+export function groupLabelFrom(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 63)
+    .replace(/-+$/g, '');
+}
+
+/** Whether a label can sit before a host's domain in a handle. */
+export function isValidGroupLabel(label: string): boolean {
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label);
+}
+
+export const GROUP_REPORT_REASONS = [
+  { id: 'spam', label: 'Spam' },
+  { id: 'violation', label: "Breaks the group's rules" },
+  { id: 'misleading', label: 'Misleading' },
+  { id: 'nsfw', label: 'Unwanted sexual content' },
+  { id: 'rude', label: 'Rude or harassing' },
+  { id: 'other', label: 'Something else' },
+] as const;
+
+/** What a moderation history event is called on screen. */
+export function groupModerationEventCopy(kind: string): string {
+  switch (kind) {
+    case 'reportEvent':
+      return 'You reported it';
+    case 'appealEvent':
+      return 'You appealed';
+    case 'statusEvent':
+      return 'Moderators updated it';
+    case 'labelEvent':
+      return 'Moderators labelled it';
+    case 'tagEvent':
+      return 'Moderators tagged it';
+    default:
+      return 'Moderation update';
+  }
 }

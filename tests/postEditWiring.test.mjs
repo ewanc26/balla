@@ -28,7 +28,7 @@ test('the edit path needs no new scope and uses delete plus create', () => {
     /repo:app\.bsky\.feed\.post\?action=create&action=delete/
   );
   assert.doesNotMatch(metadata.scope, /app\.bsky\.feed\.post\?action=update/);
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
   assert.match(helper, /applyWrites\(/);
   assert.match(helper, /buildEditWrites\(/);
   assert.doesNotMatch(helper, /putRecord|\.post\(/);

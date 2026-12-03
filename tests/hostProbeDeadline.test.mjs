@@ -142,5 +142,5 @@ test('release documents the bounded host check honestly without changing the gra
   assert.match(read('../site/features.html'), /bounded deadline/);
 
   const metadata = JSON.parse(read('../oauth-client-metadata.json'));
-  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 124);
+  assert.equal(metadata.scope.split(/\s+/).filter(Boolean).length, 129);
 });
