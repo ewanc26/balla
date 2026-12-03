@@ -128,11 +128,11 @@ test('the directory read carries the deadline signal and uses the shared core', 
 test('v0.95.0 records the bounded directory read with parity and unchanged metadata', () => {
   const pkg = JSON.parse(read('../package.json'));
   const appJson = JSON.parse(read('../app.json'));
-  assert.equal(pkg.version, '1.3.0');
-  assert.equal(appJson.expo.version, '1.3.0');
+  assert.equal(pkg.version, '1.3.1');
+  assert.equal(appJson.expo.version, '1.3.1');
   const plist = new URL('../ios/Balla/Info.plist', import.meta.url);
   if (existsSync(plist)) {
-    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.0<\/string>/);
+    assert.match(readFileSync(plist, 'utf8'), /<string>1\.3\.1<\/string>/);
   }
 
   const changelog = read('../CHANGELOG.md');
