@@ -3,6 +3,11 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## 1.1.1
+
+- **Preferences load on servers with a different default AppView.** A server handles preferences itself, but it checks your grant against its own default AppView. Balla's permission named Eurosky's AppView, so a server set up differently refused it with 403. Balla now asks for `app.bsky.actor.getPreferences` and `putPreferences` for any AppView (`aud=*`), as it already does for uploads.
+- **Sign out and back in once.** This changes the requested scope, so your server has to approve the new permission. The scope count stays 124; `oauth-client-metadata.json` changes only in these two tokens.
+
 ## 1.1.0
 
 - **The composer is laid out like Bluesky's.** Cancel, Drafts and Post are in the header (Post All for a thread). Your avatar sits beside the text, and the placeholder reads “What's up?”. Reply and quote settings are a pill, as is Labels when the post has media or a link card. Photos, camera, video, link card and place name are icons along the bottom, next to “add another post”, the post language and a character ring that fills towards the limit.
