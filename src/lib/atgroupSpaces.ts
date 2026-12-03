@@ -24,27 +24,11 @@ import {
   type WallPost,
 } from './atgroupModel.ts';
 
-// Space types, declared rather than generated: the alpha's `lex build` makes a
-// space type of several collections that TypeScript cannot type (fixed
-// upstream in bluesky-social/atproto#6085). The collections match the
-// vendored lexicons/org/atgrp/{meta,members}.json and click/croft/balla/wall.json.
-const metaSpace = l.space('literal:self', 'org.atgrp.meta', [
-  org.atgrp.about.main,
-  org.atgrp.config.main,
-  com.atproto.label.record.main,
-]);
-const membersSpace = l.space('literal:self', 'org.atgrp.members', [
-  org.atgrp.role.main,
-  org.atgrp.membership.main,
-  org.atgrp.confirmation.main,
-  org.atgrp.rule.main,
-  org.atgrp.space.main,
-  com.atproto.label.record.main,
-]);
-const wallSpace = l.space('literal:self', WALL_SPACE_TYPE, [
-  click.croft.balla.wallPost.main,
-  com.atproto.label.record.main,
-]);
+// Space types, generated from the vendored lexicons (lexicons/org/atgrp and
+// lexicons/click/croft/balla).
+const metaSpace = org.atgrp.meta.main;
+const membersSpace = org.atgrp.members.main;
+const wallSpace = click.croft.balla.wall.main;
 
 type Did = `did:${string}:${string}`;
 
