@@ -48,3 +48,11 @@ test('wide windows keep the app bar and left rail on pushed screens', async () =
   assert.match(app, /const showChrome = onTab \|\| showLeft;/);
   assert.match(app, /\{onTab && showRight \? \(/);
 });
+
+test('the rail lights the section a pushed stack belongs to', async () => {
+  const { railSectionFor } = await import('../src/lib/railSection.ts');
+  assert.equal(railSectionFor('Settings'), 'Settings');
+  assert.equal(railSectionFor('Chat'), 'Messages');
+  assert.equal(railSectionFor('UserProfile'), null);
+  assert.equal(railSectionFor(undefined), null);
+});

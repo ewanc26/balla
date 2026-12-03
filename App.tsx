@@ -96,6 +96,7 @@ import { InterestsSettingsScreen } from './src/screens/InterestsSettingsScreen';
 import { DefaultInteractionSettingsScreen } from './src/screens/DefaultInteractionSettingsScreen';
 import { BlockedAccountsScreen } from './src/screens/BlockedAccountsScreen';
 import { AppHeader, type TabName } from './src/components/AppHeader';
+import { railSectionFor, type RailSection } from './src/lib/railSection.ts';
 import { LeftRail, RightRail } from './src/components/AppRail';
 import { ViewerProvider } from './src/lib/viewer';
 import { ModerationProvider } from './src/lib/moderationContext';
@@ -235,6 +236,7 @@ export default function App() {
   const [activeDid, setActiveDid] = useState<string | null>(MOCK_MODE ? 'mock' : null);
   const [activeTab, setActiveTab] = useState<TabName>(initialTab);
   const [routeName, setRouteName] = useState<string>(initialTab);
+  const [railSection, setRailSection] = useState<RailSection | null>(null);
 
   // Keep the web keyboard focus ring in step with the palette accent. On
   // native this is a no-op; RN's own focus and screen-reader APIs handle it.
@@ -308,6 +310,10 @@ export default function App() {
   const syncActiveTab = useCallback(() => {
     const name = navigationRef.getCurrentRoute()?.name || 'Home';
     setRouteName(name);
+    // The first screen pushed over the tabs names the section, so Settings
+    // stays lit on its sub-screens and a profile opened from Home keeps Home.
+    const stack = navigationRef.getRootState()?.routes ?? [];
+    setRailSection(railSectionFor(stack[1]?.name));
     if ((TAB_NAMES as string[]).includes(name)) {
       setActiveTab(name as TabName);
     }
@@ -429,6 +435,7 @@ export default function App() {
                       {showChrome && showLeft ? (
                         <LeftRail
                           activeTab={activeTab}
+                          activeSection={railSection}
                           onNavigate={navigateToTab}
                           onOpenSettings={openSettings}
                           onOpenLists={openLists}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { RailSection } from '../lib/railSection.ts';
 import { Ionicons } from '@expo/vector-icons';
 import { CARD_RADIUS, cardShadow, usePalette } from '../theme';
 import { Avatar } from './Avatar';
@@ -19,6 +20,7 @@ const NAV_ITEMS: { name: TabName; icon: any; label: string }[] = [
 
 export function LeftRail({
   activeTab,
+  activeSection = null,
   onNavigate,
   onOpenSettings,
   onOpenLists,
@@ -26,6 +28,8 @@ export function LeftRail({
   onOpenMessages,
 }: {
   activeTab: TabName;
+  /** A section such as Settings lights its own entry instead of the tab. */
+  activeSection?: RailSection | null;
   onNavigate: (tab: TabName) => void;
   onOpenSettings: () => void;
   onOpenLists: () => void;
@@ -64,7 +68,7 @@ export function LeftRail({
       <View style={[styles.rule, { backgroundColor: p.divider }]} />
 
       {NAV_ITEMS.map((item) => {
-        const active = activeTab === item.name;
+        const active = !activeSection && activeTab === item.name;
         return (
           <Pressable
             key={item.name}
@@ -107,17 +111,18 @@ export function LeftRail({
         onPress={onOpenMessages}
         accessibilityRole="button"
         accessibilityLabel="Messages"
+        accessibilityState={{ selected: activeSection === 'Messages' }}
         style={({ pressed }) => [
           styles.navRow,
           { backgroundColor: pressed ? p.bg : 'transparent' },
         ]}
       >
-        <View style={[styles.iconBubble, { backgroundColor: p.soft }]}>
-          <Ionicons name="chatbubble-outline" size={20} color={p.text} />
+        <View style={[styles.iconBubble, { backgroundColor: activeSection === 'Messages' ? p.accentSoft : p.soft }]}>
+          <Ionicons name="chatbubble-outline" size={20} color={activeSection === 'Messages' ? p.accent : p.text} />
         </View>
         <Text
           style={{
-            color: p.text,
+            color: activeSection === 'Messages' ? p.accent : p.text,
             fontSize: 15,
             fontWeight: '600',
             marginLeft: 12,
@@ -131,17 +136,18 @@ export function LeftRail({
         onPress={onOpenFeeds}
         accessibilityRole="button"
         accessibilityLabel="Feeds"
+        accessibilityState={{ selected: activeSection === 'Feeds' }}
         style={({ pressed }) => [
           styles.navRow,
           { backgroundColor: pressed ? p.bg : 'transparent' },
         ]}
       >
-        <View style={[styles.iconBubble, { backgroundColor: p.soft }]}>
-          <Ionicons name="albums-outline" size={20} color={p.text} />
+        <View style={[styles.iconBubble, { backgroundColor: activeSection === 'Feeds' ? p.accentSoft : p.soft }]}>
+          <Ionicons name="albums-outline" size={20} color={activeSection === 'Feeds' ? p.accent : p.text} />
         </View>
         <Text
           style={{
-            color: p.text,
+            color: activeSection === 'Feeds' ? p.accent : p.text,
             fontSize: 15,
             fontWeight: '600',
             marginLeft: 12,
@@ -155,17 +161,18 @@ export function LeftRail({
         onPress={onOpenLists}
         accessibilityRole="button"
         accessibilityLabel="Lists"
+        accessibilityState={{ selected: activeSection === 'Lists' }}
         style={({ pressed }) => [
           styles.navRow,
           { backgroundColor: pressed ? p.bg : 'transparent' },
         ]}
       >
-        <View style={[styles.iconBubble, { backgroundColor: p.soft }]}>
-          <Ionicons name="list-outline" size={20} color={p.text} />
+        <View style={[styles.iconBubble, { backgroundColor: activeSection === 'Lists' ? p.accentSoft : p.soft }]}>
+          <Ionicons name="list-outline" size={20} color={activeSection === 'Lists' ? p.accent : p.text} />
         </View>
         <Text
           style={{
-            color: p.text,
+            color: activeSection === 'Lists' ? p.accent : p.text,
             fontSize: 15,
             fontWeight: '600',
             marginLeft: 12,
@@ -180,17 +187,18 @@ export function LeftRail({
         onPress={onOpenSettings}
         accessibilityRole="button"
         accessibilityLabel="Settings and privacy"
+        accessibilityState={{ selected: activeSection === 'Settings' }}
         style={({ pressed }) => [
           styles.navRow,
           { backgroundColor: pressed ? p.bg : 'transparent' },
         ]}
       >
-        <View style={[styles.iconBubble, { backgroundColor: p.soft }]}>
-          <Ionicons name="settings-outline" size={20} color={p.text} />
+        <View style={[styles.iconBubble, { backgroundColor: activeSection === 'Settings' ? p.accentSoft : p.soft }]}>
+          <Ionicons name="settings-outline" size={20} color={activeSection === 'Settings' ? p.accent : p.text} />
         </View>
         <Text
           style={{
-            color: p.text,
+            color: activeSection === 'Settings' ? p.accent : p.text,
             fontSize: 15,
             fontWeight: '600',
             marginLeft: 12,
