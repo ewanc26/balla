@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.0.5",
+          "buildVersion": "1000005",
+          "date": "2026-12-03",
+          "localizedDescription": "- The feed and saved feeds load after signing in. Balla set which AppView to use only after reading the grant, so requests made straight after sign-in went out without it. Your server then sent them to its own default AppView, which the grant doesn't cover, and refused them with ScopeMissingError · HTTP 403. The AppView is now set before the session is used, and Balla waits for it before showing the account.\n- The AppView named in a grant is now also read when the server percent-encodes it.\n- No new scope, dependency, grant or endpoint; scope count stays 124 and oauth-client-metadata.json is byte-identical.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.0.5/Balla-1.0.5.ipa",
+          "size": 14956402,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.0.4",
           "buildVersion": "1000004",
           "date": "2026-12-03",
