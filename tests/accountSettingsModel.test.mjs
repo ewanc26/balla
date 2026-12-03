@@ -36,6 +36,7 @@ test('session summary exposes only non-secret OAuth metadata', () => {
     resourceServer: 'https://bsky.social',
     expiresAt: '2026-11-22T12:00:00.000Z',
     scopeCount: 2,
+    scope: 'atproto rpc:app.bsky.actor.getPreferences',
   });
   assert.equal(JSON.stringify(summary).includes('do-not-show'), false);
   assert.equal(readSessionSummary(null), null);
