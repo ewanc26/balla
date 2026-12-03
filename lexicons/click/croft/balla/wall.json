@@ -1,0 +1,13 @@
+{
+  "lexicon": 1,
+  "id": "click.croft.balla.wall",
+  "defs": {
+    "main": {
+      "type": "space",
+      "description": "A group's wall in Balla: posts by members, newest first. A modality space under an Atmosphere group, governed by the group's org.atgrp.policy.",
+      "key": "literal:self",
+      "title": "Wall",
+      "collections": ["click.croft.balla.wallPost", "com.atproto.label.record", "com.atproto.space.policy"]
+    }
+  }
+}
