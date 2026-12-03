@@ -31,6 +31,7 @@ import {
   AtgroupHeading,
   AtgroupInput,
   AtgroupNote,
+  AtgroupSheet,
   AtgroupGate,
 } from '../components/AtgroupParts';
 import { usePalette } from '../theme';
@@ -42,6 +43,7 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
   const p = usePalette();
   const group = route.params.did as Did;
   const [gs, setGs] = useState<GroupSession | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [members, setMembers] = useState<AtgroupMembers | null>(null);
   const [requests, setRequests] = useState<Request[] | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
@@ -262,47 +264,60 @@ function AtgroupAdminScreenBody({ route, navigation }: { route: any; navigation:
           {members.roster.map((m) => {
             const isAdmin = m.roles.includes('admin');
             const self = m.did === approver;
+            const canRole = actions.has('assign') && members.roles.has('admin') && assignable.has('admin');
+            const canRemove = actions.has('eject') && canEject(assignable, m.roles);
+            const name = names[m.did] || m.did;
+            const working = busy === `role:${m.did}` || busy === `eject:${m.did}`;
             return (
-              <View key={m.did} style={{ paddingVertical: 8 }}>
-                <Text style={{ color: p.text, fontWeight: '600' }}>{names[m.did] || m.did}</Text>
-                <AtgroupNote>
-                  {m.roleNames.join(', ')}
-                  {m.confirmed ? '' : ' · not confirmed yet'}
-                </AtgroupNote>
-                {!self ? (
-                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                    {actions.has('assign') && members.roles.has('admin') && assignable.has('admin') ? (
-                      <AtgroupButton
-                        label={isAdmin ? 'Remove admin' : 'Make admin'}
-                        kind="secondary"
-                        busy={busy === `role:${m.did}`}
-                        onPress={() =>
-                          run(
-                            `role:${m.did}`,
-                            () =>
-                              putMembership(
-                                gs,
-                                m.did as Did,
-                                isAdmin ? m.roles.filter((r) => r !== 'admin') : [...m.roles, 'admin'],
-                              ),
-                            'That role could not be changed.',
-                            'Roles updated.',
-                          )
-                        }
-                      />
-                    ) : null}
-                    {actions.has('eject') && canEject(assignable, m.roles) ? (
-                      <AtgroupButton
-                        label="Remove from group"
-                        kind="danger"
-                        busy={busy === `eject:${m.did}`}
-                        onPress={() =>
-                          run(`eject:${m.did}`, () => ejectMember(gs, m.did as Did), 'That member could not be removed.', 'Removed.')
-                        }
-                      />
-                    ) : null}
-                  </View>
+              <View key={m.did} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: p.text, fontWeight: '600' }}>{name}</Text>
+                  <AtgroupNote>
+                    {m.roleNames.join(', ')}
+                    {m.confirmed ? '' : ' · not confirmed yet'}
+                  </AtgroupNote>
+                </View>
+                {!self && (canRole || canRemove) ? (
+                  <AtgroupButton
+                    label="⋯"
+                    accessibilityLabel={`Options for ${name}`}
+                    kind="link"
+                    busy={working}
+                    onPress={() => setMenuFor(m.did)}
+                  />
                 ) : null}
+                <AtgroupSheet visible={menuFor === m.did} title={name} onClose={() => setMenuFor(null)}>
+                  {canRole ? (
+                    <AtgroupButton
+                      label={isAdmin ? 'Remove admin' : 'Make admin'}
+                      kind="secondary"
+                      onPress={() => {
+                        setMenuFor(null);
+                        run(
+                          `role:${m.did}`,
+                          () =>
+                            putMembership(
+                              gs,
+                              m.did as Did,
+                              isAdmin ? m.roles.filter((r) => r !== 'admin') : [...m.roles, 'admin'],
+                            ),
+                          'That role could not be changed.',
+                          'Roles updated.',
+                        );
+                      }}
+                    />
+                  ) : null}
+                  {canRemove ? (
+                    <AtgroupButton
+                      label="Remove from group"
+                      kind="danger"
+                      onPress={() => {
+                        setMenuFor(null);
+                        run(`eject:${m.did}`, () => ejectMember(gs, m.did as Did), 'That member could not be removed.', 'Removed.');
+                      }}
+                    />
+                  ) : null}
+                </AtgroupSheet>
               </View>
             );
           })}
