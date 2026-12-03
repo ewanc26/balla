@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "1.0.1",
+          "buildVersion": "1000001",
+          "date": "2026-12-03",
+          "localizedDescription": "- No more white bars on the web in dark mode. In iOS Safari the page behind the app showed white above the header and below the tab bar, under the status bar and the toolbar. The page and the browser's theme colour now take the header and tab bar's colour, in every theme, and follow it when the theme changes.\n- The 1.0.0 notes were out of date on one point. They said npm audit and expo install --check failed; the dependency update before that release fixed both.\n- No new scope, dependency, grant or endpoint; scope count stays 124 and oauth-client-metadata.json is byte-identical.\n- Full gate: deterministic tests, typecheck, Expo deps, audit and site build. The page and theme colours were read from a mock-data web export in Chromium at a phone size, in light and dark; Safari itself was not run.",
+          "downloadURL": "https://github.com/ewanc26/balla/releases/download/v1.0.1/Balla-1.0.1.ipa",
+          "size": 14951882,
+          "minOSVersion": "16.4"
+        },
+        {
           "version": "1.0.0",
           "buildVersion": "1000000",
           "date": "2026-12-03",
