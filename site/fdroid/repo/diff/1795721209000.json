@@ -6,12 +6,12 @@
         "size": 6343
       }
     },
-    "timestamp": 1796271458000
+    "timestamp": 1796272503000
   },
   "packages": {
     "click.croft.balla": {
       "metadata": {
-        "lastUpdated": 1796271458000,
+        "lastUpdated": 1796272503000,
         "icon": {
           "en-US": {
             "name": "/click.croft.balla/en-US/icon_JR6sUN5cCeXYUpO8s88kwKDZxAVB_pXcX6RnU59CsGM=.png",
@@ -21,6 +21,51 @@
         }
       },
       "versions": {
+        "e2c53496adef737b4f0942154ed5daac0465632bf6b23fcc162bf096dc5d1f9e": {
+          "added": 1796272503000,
+          "file": {
+            "name": "/balla-1.0.5.apk",
+            "sha256": "e2c53496adef737b4f0942154ed5daac0465632bf6b23fcc162bf096dc5d1f9e",
+            "size": 50132397
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
+            "versionName": "1.0.5",
+            "versionCode": 1000005,
+            "usesSdk": {
+              "minSdkVersion": 24,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "c5ce1288b0b408c4767ae73bee5ff324db0770f339253cccbb622bc03ba705e6"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.VIBRATE"
+              },
+              {
+                "name": "android.permission.CAMERA"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "click.croft.balla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        },
         "ac90aa94fb9ea049edfcbb69ef6e2d8d11f03a174bdfc9bf7f48aacfa15b2c72": {
           "added": 1796271458000,
           "file": {
