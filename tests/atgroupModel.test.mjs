@@ -199,3 +199,12 @@ test('a new grant for a signed-in account replaces its session instead of signin
     assert.match(before, /removing\.add\(/);
   }
 });
+
+test('web sign-in stays in one tab: no popup hand-off to lose', () => {
+  const agent = read('../src/lib/agent.ts');
+  // The popup gives its opener 500 ms to acknowledge, then signs the new
+  // session out; iOS Safari pauses the opener, so phone sign-ins were lost.
+  assert.match(agent, /\.signInRedirect;\n\s+return redirect\.call\(oauthClient, input, \{ redirect_uri: WEB_REDIRECT_URI, scope \}\);/);
+  assert.doesNotMatch(agent, /signInPopup|display: 'popup'/);
+  assert.doesNotMatch(read('../AGENTS.md'), /browser sign-in uses a\npopup/);
+});
