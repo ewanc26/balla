@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<defs><radialGradient id="glow" cx="50%" cy="39%" r="56%" gradientTransform="translate(.0 .0)"><stop offset="0" stop-color="#0d3a94" stop-opacity=".95"/><stop offset=".45" stop-color="#0d3a94" stop-opacity=".38"/><stop offset="1" stop-color="#0d3a94" stop-opacity="0"/></radialGradient>
+<filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter></defs>
+<rect width="1600" height="900" fill="#030a1a"/><rect width="1600" height="900" fill="url(#glow)"/><rect width="1600" height="900" filter="url(#grain)" opacity=".55"/>
+<g transform="translate(800 346)"><g id="mark"><defs><linearGradient id="bb" x1="0" y1="0" x2="0" y2="1" ><stop offset="0.000" stop-color="#3d8bff"/><stop offset="1.000" stop-color="#0a5cf0"/></linearGradient></defs><rect x="-190" y="-190" width="380" height="380" rx="86" fill="url(#bb)"/>
+    <g fill="#fff"><rect x="-108" y="-96" width="216" height="48" rx="6"/><rect x="-108" y="-24" width="216" height="48" rx="6"/><rect x="-108" y="48" width="120" height="48" rx="6"/><rect x="12" y="48" width="96" height="48" rx="6" opacity=".6"/></g></g></g>
+<text x="800" y="694" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="2" fill="#dbe9ff">balla</text>
+<text x="800" y="762" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Inter, Arial, sans-serif" font-size="35" font-weight="400" letter-spacing=".6" fill="#78a9ff">A Facebook-inspired Bluesky client</text>
+</svg>
