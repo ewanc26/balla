@@ -12,7 +12,7 @@ const pkg = JSON.parse(read('../package.json'));
 const lock = JSON.parse(read('../package-lock.json'));
 
 test('patched transitive versions are pinned in package.json and the lockfile', () => {
-  const expected = { minimatch: '11.0.9', zod: '4.6.6' };
+  const expected = { minimatch: '11.0.10', zod: '4.6.6' };
   assert.deepEqual(pkg.overrides, expected);
 
   for (const [name, version] of Object.entries(expected)) {

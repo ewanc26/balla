@@ -3,6 +3,11 @@
 Versions follow the app version in `package.json`, `app.json` and the native
 Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
+## Unreleased
+
+- **Dependencies.** The minimatch override moves from 11.0.9 to 11.0.10, which fixes GHSA-3924-r96c-gp9w.
+- No scope or metadata change.
+
 ## 1.4.1
 
 - **Group roles.** A member's ⋯ menu in Manage group lists every role the group defines, ticked when they hold it, instead of only Make admin / Remove admin. Roles you may not assign are greyed out; Save roles turns on only for a real change you're allowed to make, and a member always keeps at least one role.
