@@ -60,7 +60,7 @@ test('no new permission, dependency, dependency override or provider message tex
   if (existsSync(plist)) {
     assert.match(readFileSync(plist, 'utf8'), /<string>1\.4\.1<\/string>/);
   }
-  assert.deepEqual(pkg.overrides, { minimatch: '11.0.9', zod: '4.6.6' });
+  assert.deepEqual(pkg.overrides, { minimatch: '11.0.10', zod: '4.6.6' });
   assert.equal(metadata.scope.split(' ').filter(Boolean).length, 131);
   assert.doesNotMatch(model, /\.message\b/);
   assert.doesNotMatch(loader, /\.message\b/);
