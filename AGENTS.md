@@ -277,6 +277,9 @@ collides with chat groups.
 - Inspect the README, CI workflows and nearby code before editing.
 - Preserve existing architecture, naming, formatting and error handling.
 - Use project scripts for validation; keep changes scoped.
+- Build incrementally: keep build directories and caches and rebuild only what
+  changed. When a step fails, fix that step and resume; never restart the whole
+  build for one failure.
 - Version with SemVer, `major.minor.patch`: fixes and other small changes take a
   patch release, new features a minor one.
 - Phone releases are built by `scripts/package-release.mjs`; follow
