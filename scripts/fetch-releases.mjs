@@ -1,15 +1,18 @@
-// Puts the APKs the F-Droid index lists beside it in the built site. The
-// F-Droid client refuses redirects, so the site has to serve them itself; they
-// come from the GitHub release so that binaries never enter git history.
+// Verifies the APKs the F-Droid index lists against their GitHub
+// release. The APKs themselves are not copied into the built site:
+// each is about 50 MB, over the Worker asset limit, and the index
+// lists every release. The Worker streams them from the release at
+// the repository URL instead (see cloudflare/worker.js), so the
+// F-Droid client still gets the file itself with no redirect.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { repositoryApks } from './distribution.mjs';
 
 /**
  * Returns false, having removed both listings, when a release is not published
  * yet: a listing must never point at a missing file. A file that does not match
- * its index stops the build.
+ * its index stops the build. Verified bytes are discarded, not written out.
  */
 export async function addReleaseFiles(outDir, download = fetch) {
   const repo = join(outDir, 'fdroid/repo');
@@ -32,7 +35,6 @@ export async function addReleaseFiles(outDir, download = fetch) {
     if (bytes.length !== apk.size || digest !== apk.sha256) {
       throw new Error(`${apk.name} does not match the repository index`);
     }
-    writeFileSync(join(repo, apk.name), bytes);
   }
   return true;
 }
