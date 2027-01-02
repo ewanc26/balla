@@ -1,0 +1,16 @@
+{
+	// Balla's site is built into dist-site/ by scripts/build-site.mjs:
+	// the static landing pages from site/, the OAuth client metadata,
+	// the icon, and the Expo web client under /app. The live Worker is
+	// balla-site on balla.croft.click (custom domain attached in
+	// Cloudflare, so no route is declared here).
+	"name": "balla-site",
+	"main": "cloudflare/worker.js",
+	"compatibility_date": "2026-12-30",
+	"compatibility_flags": ["nodejs_compat"],
+	"workers_dev": true,
+	"assets": {
+		"directory": "./dist-site",
+		"binding": "ASSETS"
+	}
+}
