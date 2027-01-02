@@ -5,7 +5,8 @@ Info.plist. Each release is tagged `vX.Y.Z` on `main`.
 
 ## Unreleased
 
-- **Dependencies.** The minimatch override moves from 11.0.9 to 11.0.10, which fixes GHSA-3924-r96c-gp9w.
+- **Dependencies.** The minimatch override moves from 11.0.9 to 11.0.25, which fixes GHSA-3924-r96c-gp9w and the later minimatch advisories (affecting up to 11.0.24).
+- **Dependencies.** node-forge 1.5.0, ua-parser-js 1.0.42, @isaacs/nonrecursive-glob-match 1.1.15 and ws 7.5.16 / 8.23.4 clear the remaining `npm audit` advisories.
 - No scope or metadata change.
 
 ## 1.4.1
