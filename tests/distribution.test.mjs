@@ -86,14 +86,14 @@ function siteWith(index) {
 }
 const answer = (status, body = BYTES) => async () => new Response(status === 200 ? body : null, { status });
 
-test('the site serves the released APK itself, checked against the index', async () => {
+test('the released APK is checked against the index but kept out of the site assets', async () => {
   const dir = siteWith(indexFor(DIGEST));
   const asked = [];
   assert.equal(await addReleaseFiles(dir, async (url) => (asked.push(url), answer(200)())), true);
   assert.deepEqual(asked, [
     'https://github.com/ewanc26/balla/releases/download/v0.98.0/balla-0.98.0.apk',
   ]);
-  assert.equal(readFileSync(join(dir, 'fdroid/repo/balla-0.98.0.apk'), 'utf8'), 'apk');
+  assert.ok(!existsSync(join(dir, 'fdroid/repo/balla-0.98.0.apk')));
 });
 
 test('a download that differs from the index stops the build', async () => {
@@ -160,4 +160,11 @@ test('published repository files carry no local paths or run logs', () => {
   for (const file of files.filter((name) => /\.(json|xml|html)$/.test(name))) {
     assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'), /\/Users\/|\/home\//, file);
   }
+});
+
+test('the Worker streams repository APKs from the release, without redirecting', () => {
+  const worker = read('cloudflare/worker.js');
+  assert.match(worker, /fdroid\\/repo\\/\(balla-/);
+  assert.match(worker, /releases\/download\/v\$\{version\}/);
+  assert.match(worker, /application\/vnd\.android\.package-archive/);
 });
